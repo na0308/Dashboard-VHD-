@@ -1118,6 +1118,11 @@
       return (email || '').trim().toLowerCase() === LEADER_NOTIFY_EMAIL.toLowerCase();
     }
 
+    // ==================== 2. NHẬN DIỆN TÀI KHOẢN GMAIL (MỞ TOÀN QUYỀN SỬ DỤNG) ====================
+    function isSuperAdminEmail(email) {
+      return (email || '').trim().toLowerCase() === LEADER_NOTIFY_EMAIL.toLowerCase();
+    }
+
     function getCurrentMember() {
       if (!loggedInEmail) return null;
       const found = appData.members.find(m => (m.email || '').trim().toLowerCase() === loggedInEmail) || null;
@@ -1128,22 +1133,17 @@
     }
 
     function isLeaderMode() {
-      if (isSuperAdminEmail(loggedInEmail)) return true;
-      const member = getCurrentMember();
-      return !!(member && (member.isLeader || member.role === 'Leader'));
+      // Mở toàn quyền sử dụng cho tất cả mọi người, không khóa nút chức năng nữa
+      return true;
     }
 
     function applyRolePermissions() {
-      const leader = isLeaderMode();
       document.querySelectorAll('[data-leader-only]').forEach(el => {
-        if (leader) {
-          el.classList.remove('hidden');
-        } else {
-          el.classList.add('hidden');
-        }
+        el.classList.remove('hidden');
       });
 
       const currentMember = getCurrentMember();
+      const isCrown = !!(currentMember && (isSuperAdminEmail(currentMember.email) || currentMember.isLeader || currentMember.role === 'Leader'));
       const welcomeEl = document.getElementById('home-welcome-name');
       if (welcomeEl) {
         welcomeEl.textContent = currentMember ? `${currentMember.emoji} ${currentMember.nickname}` : 'nhà Hạt Dẻ';
@@ -1160,7 +1160,7 @@
                 <div class="flex items-center gap-1.5">
                   <span class="text-sm">${currentMember.emoji}</span>
                   <span class="text-xs font-extrabold text-chestnut-dark truncate">${escapeHTML(currentMember.nickname)}</span>
-                  ${leader
+                  ${isCrown
                     ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[9px] font-extrabold">👑 Leader</span>'
                     : '<span class="px-1.5 py-0.5 rounded-full bg-pink-100 text-pink-800 text-[9px] font-extrabold">🧸 Mem</span>'}
                 </div>
@@ -1180,7 +1180,7 @@
           sidebarAuth.innerHTML = `
             <div class="flex items-center justify-between gap-2">
               <div class="text-[11px] text-stone-600 font-semibold leading-tight">
-                Đăng nhập Gmail để nhận diện quyền hạn
+                Đăng nhập Gmail để lưu tên cá nhân
               </div>
               <button onclick="openAuthGate('login')" class="px-3 py-1.5 rounded-xl bg-chestnut hover:bg-chestnut-dark text-white text-[11px] font-extrabold shadow-xs shrink-0 transition btn-bounce">
                 📧 Đăng nhập
@@ -1811,10 +1811,6 @@
     }
 
     function openMemberModal(memberId = null) {
-      if (memberId && !isLeaderMode()) {
-        showToast('Chỉ Leader mới được chỉnh sửa thông tin thành viên có sẵn!', 'warning');
-        return;
-      }
       const modal = document.getElementById('member-modal');
       const form = document.getElementById('member-form');
       form.reset();
@@ -1822,12 +1818,11 @@
 
       const leaderChk = document.getElementById('member-isLeader');
       const leaderRoleOption = document.querySelector('#member-role option[value="Leader"]');
-      const canGrantLeader = isLeaderMode();
 
       leaderChk.checked = false;
-      leaderChk.disabled = !canGrantLeader;
+      leaderChk.disabled = false;
       if (leaderRoleOption) {
-        leaderRoleOption.disabled = !canGrantLeader;
+        leaderRoleOption.disabled = false;
       }
 
       if (memberId) {
@@ -1859,18 +1854,10 @@
     function handleSaveMember(e) {
       e.preventDefault();
       const id = document.getElementById('member-id').value;
-      if (id && !isLeaderMode()) {
-        showToast('Chỉ Leader mới được chỉnh sửa thông tin thành viên!', 'warning');
-        return;
-      }
       const existing = id ? appData.members.find(m => m.id === id) : null;
-      const canGrantLeader = isLeaderMode();
       const roleVal = document.getElementById('member-role').value;
-      const isLeaderChecked = canGrantLeader
-        ? (document.getElementById('member-isLeader').checked || roleVal === 'Leader')
-        : false;
-      const safeRoleVal = (!canGrantLeader && roleVal === 'Leader') ? 'Trans' : roleVal;
       const emailVal = document.getElementById('member-email').value.trim().toLowerCase();
+      const isLeaderChecked = document.getElementById('member-isLeader').checked || roleVal === 'Leader' || isSuperAdminEmail(emailVal);
 
       const memberObj = {
         id: id || 'm_' + Date.now(),
@@ -1880,7 +1867,7 @@
         fbName: document.getElementById('member-fbName').value.trim(),
         discord: document.getElementById('member-discord').value.trim(),
         fbUrl: document.getElementById('member-fbUrl').value.trim(),
-        role: isLeaderChecked && safeRoleVal !== 'Leader' ? safeRoleVal : (isLeaderChecked ? 'Leader' : safeRoleVal),
+        role: isLeaderChecked && roleVal !== 'Leader' ? roleVal : (isLeaderChecked ? 'Leader' : roleVal),
         isLeader: isLeaderChecked,
         status: document.getElementById('member-status').value,
         assignedSeries: document.getElementById('member-assignedSeries').value.trim(),

@@ -1,0 +1,2415 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hạt Dẻ Scanlation — Dashboard Quản Lý Nhóm Dịch</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Quicksand cho giao diện bo tròn dễ thương -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Confetti ăn mừng khi tick Done -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'sans-serif'],
+            display: ['Quicksand', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFFDF9',
+              100: '#FFF8EE',
+              200: '#FDEEDB',
+            },
+            chestnut: {
+              light: '#D9A78B',
+              DEFAULT: '#9C5A3C',
+              dark: '#6E3B23',
+              soft: '#F5E6DC',
+            },
+            pastel: {
+              pink: '#FFD6E0',
+              pinkDark: '#FF8FA3',
+              peach: '#FFE5D9',
+              mint: '#D8F3DC',
+              mintDark: '#52B788',
+              lavender: '#E5D4EF',
+              lavenderDark: '#9D4EDD',
+              sky: '#D0EBFF',
+              skyDark: '#339AF0',
+              lemon: '#FFF3BF',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FFF9F2;
+      background-image:
+        radial-gradient(#FAD2E1 1.2px, transparent 1.2px),
+        radial-gradient(#E2ECE9 1.2px, #FFF9F2 1.2px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: #4A3525;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar đáng yêu */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF3E6;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E2B49A;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B87A56;
+    }
+
+    /* Hiệu ứng nổi bồng bềnh cho icon hạt dẻ */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(4deg); }
+    }
+    .chestnut-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Hiệu ứng nảy nhẹ khi hover thẻ */
+    .cute-card {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .cute-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -8px rgba(156, 90, 60, 0.14);
+    }
+
+    /* Nút bấm nảy */
+    .btn-bounce:active {
+      transform: scale(0.95);
+    }
+
+    /* Tab transition */
+    .tab-pane {
+      animation: fadeSlideUp 0.28s ease-out;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Checkbox tròn cute */
+    .cute-checkbox {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid #D9A78B;
+      border-radius: 999px;
+      background-color: #FFFDF9;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      flex-shrink: 0;
+    }
+    .cute-checkbox:hover {
+      border-color: #9C5A3C;
+      transform: scale(1.08);
+    }
+    .cute-checkbox:checked {
+      background-color: #52B788;
+      border-color: #40916C;
+      transform: scale(1.05);
+    }
+    .cute-checkbox:checked::after {
+      content: '✓';
+      color: white;
+      font-weight: 900;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row selection:bg-pink-200 selection:text-chestnut-dark">
+
+  <!-- ==================== SVG SPRITE / ICON HẠT DẺ DÙNG CHUNG ==================== -->
+  <svg width="0" height="0" class="hidden">
+    <defs>
+      <symbol id="icon-chestnut" viewBox="0 0 64 64">
+        <path d="M32 6 C29 6, 27 11, 24 13 C12 20, 8 33, 12 44 C15 52, 23 56, 32 56 C41 56, 49 52, 52 44 C56 33, 52 20, 40 13 C37 11, 35 6, 32 6 Z" fill="#9C5A3C" stroke="#5C311D" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M23 19 C18 24, 16 32, 18 39" fill="none" stroke="#D9A78B" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+        <path d="M13 43 C19 40, 26 42, 32 40 C38 42, 45 40, 51 43 C49 52, 41 56, 32 56 C23 56, 15 52, 13 43 Z" fill="#F3D5B5" stroke="#5C311D" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="25" cy="32" r="2.3" fill="#3D1E10"/>
+        <circle cx="39" cy="32" r="2.3" fill="#3D1E10"/>
+        <circle cx="25.8" cy="31.2" r="0.8" fill="#FFFFFF"/>
+        <circle cx="39.8" cy="31.2" r="0.8" fill="#FFFFFF"/>
+        <ellipse cx="20.5" cy="35" rx="2.8" ry="1.6" fill="#FF8FA3" opacity="0.8"/>
+        <ellipse cx="43.5" cy="35" rx="2.8" ry="1.6" fill="#FF8FA3" opacity="0.8"/>
+        <path d="M29.5 34.5 Q32 37.5 34.5 34.5" fill="none" stroke="#3D1E10" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ==================== SIDEBAR DESKTOP & HEADER MOBILE ==================== -->
+  <!-- Mobile Top Header -->
+  <header class="md:hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-amber-200/70 px-4 py-3 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <svg class="w-9 h-9 chestnut-float"><use href="#icon-chestnut"/></svg>
+      <div>
+        <h1 class="font-display font-extrabold text-lg text-chestnut-dark leading-tight">Hạt Dẻ Scan</h1>
+        <p class="text-[11px] font-semibold text-amber-700/80">Nhà dịch kẹo ngọt ✨</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openAuthGate('login')" id="mobile-auth-btn" class="px-2.5 py-1.5 rounded-xl bg-amber-100 text-chestnut-dark text-[11px] font-extrabold border border-amber-300 shadow-sm truncate max-w-[140px]">
+        📧 Đăng nhập
+      </button>
+      <button onclick="openBackupModal()" class="p-2 rounded-2xl bg-amber-100/80 text-chestnut-dark hover:bg-amber-200 transition" title="Sao lưu dữ liệu">
+        💾
+      </button>
+    </div>
+  </header>
+
+  <!-- Desktop Left Sidebar -->
+  <aside class="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-white/85 backdrop-blur-md border-r-2 border-amber-200/60 p-5 justify-between z-20 shadow-[4px_0_24px_rgba(156,90,60,0.05)]">
+    <div>
+      <!-- Logo Brand -->
+      <div class="flex items-center gap-3 p-3 rounded-3xl bg-gradient-to-br from-amber-50 to-pink-50 border border-amber-200/70 mb-4 shadow-sm">
+        <svg class="w-12 h-12 chestnut-float flex-shrink-0"><use href="#icon-chestnut"/></svg>
+        <div>
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-pink-200/80 text-pink-900 mb-0.5">Scanlation Team</span>
+          <h1 class="font-display font-extrabold text-xl text-chestnut-dark leading-none">Hạt Dẻ Nhỏ</h1>
+          <p class="text-xs text-stone-500 font-semibold mt-1">Dịch bằng cả trái tim 🌰</p>
+        </div>
+      </div>
+
+      <!-- Khung Tài khoản Gmail & Quyền hạn -->
+      <div id="sidebar-auth-card" class="mb-4 p-3 rounded-2xl bg-gradient-to-r from-amber-50/90 to-pink-50/80 border border-amber-200/80">
+        <!-- Nội dung render bằng JS -->
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="space-y-2" id="desktop-nav">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm transition-all btn-bounce bg-chestnut text-white shadow-md shadow-amber-900/15">
+          <span class="text-lg">🏡</span>
+          <span>Trang Chủ</span>
+        </button>
+
+        <button onclick="switchTab('library')" data-tab="library" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm text-stone-600 hover:bg-amber-100/70 hover:text-chestnut-dark transition-all btn-bounce">
+          <span class="text-lg">📚</span>
+          <span>Kho Truyện Team</span>
+          <span id="nav-badge-series" class="ml-auto text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-chestnut-dark">0</span>
+        </button>
+
+        <button onclick="switchTab('members')" data-tab="members" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm text-stone-600 hover:bg-pink-100/70 hover:text-pink-900 transition-all btn-bounce">
+          <span class="text-lg">🧸</span>
+          <span>Thành Viên</span>
+          <span id="nav-badge-members" class="ml-auto text-xs font-extrabold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">0</span>
+        </button>
+
+        <button onclick="switchTab('deadlines')" data-tab="deadlines" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm text-stone-600 hover:bg-emerald-100/70 hover:text-emerald-900 transition-all btn-bounce">
+          <span class="text-lg">⏰</span>
+          <span>Chạy Deadline</span>
+          <span id="nav-badge-deadlines" class="ml-auto text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Card: Tip & Backup -->
+    <div class="space-y-3">
+      <div class="p-3.5 rounded-3xl bg-cream-100 border border-amber-200/80 relative overflow-hidden">
+        <div class="flex items-start gap-2.5">
+          <svg class="w-7 h-7 flex-shrink-0 mt-0.5"><use href="#icon-chestnut"/></svg>
+          <div>
+            <p class="text-xs font-extrabold text-chestnut-dark">Mẹo Hạt Dẻ:</p>
+            <p class="text-[11px] text-stone-600 leading-relaxed mt-0.5">Tick <b>Done</b> ở khâu <b>QC / Beta</b> sẽ tự động <b>+1 chương</b> bên Kho truyện đó nha!</p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="openBackupModal()" class="w-full py-2.5 px-4 rounded-2xl bg-stone-100 hover:bg-amber-100 text-stone-700 hover:text-chestnut-dark font-bold text-xs flex items-center justify-center gap-2 transition border border-stone-200/80">
+        <span>💾</span> Sao lưu / Khôi phục dữ liệu
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-amber-200/80 px-2 py-1.5 flex justify-around items-center shadow-[0_-4px_20px_rgba(0,0,0,0.04)]" id="mobile-nav">
+    <button onclick="switchTab('home')" data-tab="home" class="mobile-nav-btn flex flex-col items-center py-1.5 px-3 rounded-2xl text-chestnut-dark bg-amber-100/80 font-extrabold text-[11px]">
+      <span class="text-lg leading-none mb-0.5">🏡</span>
+      <span>Trang chủ</span>
+    </button>
+    <button onclick="switchTab('library')" data-tab="library" class="mobile-nav-btn flex flex-col items-center py-1.5 px-3 rounded-2xl text-stone-500 font-bold text-[11px]">
+      <span class="text-lg leading-none mb-0.5">📚</span>
+      <span>Kho truyện</span>
+    </button>
+    <button onclick="switchTab('members')" data-tab="members" class="mobile-nav-btn flex flex-col items-center py-1.5 px-3 rounded-2xl text-stone-500 font-bold text-[11px]">
+      <span class="text-lg leading-none mb-0.5">🧸</span>
+      <span>Thành viên</span>
+    </button>
+    <button onclick="switchTab('deadlines')" data-tab="deadlines" class="mobile-nav-btn flex flex-col items-center py-1.5 px-3 rounded-2xl text-stone-500 font-bold text-[11px]">
+      <span class="text-lg leading-none mb-0.5">⏰</span>
+      <span>Deadline</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 md:pl-64 lg:pl-72 pb-24 md:pb-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-8">
+
+      <!-- ==================== TAB 1: TRANG CHỦ ==================== -->
+      <section id="tab-home" class="tab-pane space-y-6">
+        <!-- Hero Banner -->
+        <div class="relative rounded-3xl bg-gradient-to-r from-[#FFE8D6] via-[#FFD6E0] to-[#E5D4EF] p-6 sm:p-8 border-2 border-white shadow-sm overflow-hidden">
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-xl">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 backdrop-blur-sm text-xs font-extrabold text-chestnut-dark shadow-xs">
+                <svg class="w-4 h-4"><use href="#icon-chestnut"/></svg>
+                <span id="today-date-badge">Hôm nay thật tuyệt để chạy deadline!</span>
+              </div>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-chestnut-dark">
+                Chào mừng trở lại, <span id="home-welcome-name">nhà Hạt Dẻ</span>! 🌰✨
+              </h2>
+              <p class="text-sm text-stone-700 font-medium">
+                Cùng nhau hoàn thành thật nhiều chương truyện lung linh nhé. Đừng quên uống nước và giữ gìn cổ tay nha các bé!
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="switchTab('deadlines')" class="px-4 py-2.5 rounded-2xl bg-chestnut hover:bg-chestnut-dark text-white font-bold text-sm shadow-md shadow-amber-900/15 transition btn-bounce flex items-center gap-2">
+                <span>⚡</span> Nhập Deadline
+              </button>
+              <button data-leader-only onclick="switchTab('library'); openSeriesModal();" class="px-4 py-2.5 rounded-2xl bg-white/90 hover:bg-white text-chestnut-dark font-bold text-sm shadow-sm transition btn-bounce flex items-center gap-2">
+                <span>➕</span> Thêm Truyện
+              </button>
+            </div>
+          </div>
+          <!-- Decorative Chestnut Watermark -->
+          <svg class="w-36 h-36 absolute -right-4 -bottom-6 opacity-20 pointer-events-none rotate-12"><use href="#icon-chestnut"/></svg>
+        </div>
+
+        <!-- 4 Thẻ Thống Kê Nhanh -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="cute-card rounded-3xl bg-white/90 p-5 border border-amber-200/70 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-xl">📚</span>
+              <span class="text-xs font-extrabold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">Kho truyện</span>
+            </div>
+            <p class="text-3xl font-extrabold text-chestnut-dark" id="stat-total-series">0</p>
+            <p class="text-xs font-semibold text-stone-500 mt-0.5">Bộ truyện đang ôm</p>
+          </div>
+
+          <div class="cute-card rounded-3xl bg-white/90 p-5 border border-pink-200/70 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-10 h-10 rounded-2xl bg-pink-100 flex items-center justify-center text-xl">✨</span>
+              <span class="text-xs font-extrabold text-pink-700 bg-pink-50 px-2.5 py-1 rounded-full">Tiến độ</span>
+            </div>
+            <p class="text-3xl font-extrabold text-pink-700" id="stat-total-chapters">0</p>
+            <p class="text-xs font-semibold text-stone-500 mt-0.5">Tổng chương đã ra lò</p>
+          </div>
+
+          <div class="cute-card rounded-3xl bg-white/90 p-5 border border-purple-200/70 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-10 h-10 rounded-2xl bg-purple-100 flex items-center justify-center text-xl">🧸</span>
+              <span class="text-xs font-extrabold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full">Nhân lực</span>
+            </div>
+            <p class="text-3xl font-extrabold text-purple-700" id="stat-total-members">0</p>
+            <p class="text-xs font-semibold text-stone-500 mt-0.5">Thành viên hoạt động</p>
+          </div>
+
+          <div class="cute-card rounded-3xl bg-white/90 p-5 border border-emerald-200/70 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-10 h-10 rounded-2xl bg-emerald-100 flex items-center justify-center text-xl">⏰</span>
+              <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Cần chạy</span>
+            </div>
+            <p class="text-3xl font-extrabold text-emerald-700" id="stat-pending-deadlines">0</p>
+            <p class="text-xs font-semibold text-stone-500 mt-0.5">Deadline chưa hoàn thành</p>
+          </div>
+        </div>
+
+        <!-- Khu vực 2 cột: Bảng tin nội bộ & Deadline sắp tới -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Bảng tin nhóm dịch (5 cột) -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="rounded-3xl bg-white/90 p-6 border border-amber-200/80 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-extrabold text-lg text-chestnut-dark flex items-center gap-2">
+                  <span>📌</span> Bảng Tin Nhà Hạt Dẻ
+                </h3>
+                <button data-leader-only onclick="editTeamNotice()" class="text-xs font-bold text-chestnut hover:underline bg-amber-50 px-2.5 py-1 rounded-xl">✏️ Sửa</button>
+              </div>
+              <div id="team-notice-box" class="p-4 rounded-2xl bg-cream-100 border border-amber-200/60 text-sm text-stone-700 leading-relaxed whitespace-pre-line"></div>
+            </div>
+
+            <!-- Bảng vàng chăm chỉ -->
+            <div class="rounded-3xl bg-white/90 p-6 border border-pink-200/80 shadow-xs">
+              <h3 class="font-display font-extrabold text-lg text-chestnut-dark flex items-center gap-2 mb-4">
+                <span>🏆</span> Ong Chăm Chỉ Tháng Này
+              </h3>
+              <div id="top-members-list" class="space-y-3">
+                <!-- Render bằng JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Deadline Sắp Tới (7 cột) -->
+          <div class="lg:col-span-7">
+            <div class="rounded-3xl bg-white/90 p-6 border border-rose-200/80 shadow-xs h-full flex flex-col">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
+                <div>
+                  <h3 class="font-display font-extrabold text-lg text-chestnut-dark flex items-center gap-2">
+                    <span>🔥</span> Deadline Cần Xử Lý Gấp
+                  </h3>
+                  <p class="text-xs text-stone-500 font-semibold">Gõ tên mem để tìm & tick Done nhanh (QC/Beta tự +1 chap)</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="relative">
+                    <input type="text" id="home-deadline-search" oninput="renderHome()" placeholder="Gõ tên mem tìm dl..." class="w-40 sm:w-44 pl-7 pr-2.5 py-1.5 rounded-xl bg-rose-50/70 border border-rose-200 text-xs font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-rose-300" />
+                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs">🔍</span>
+                  </div>
+                  <button onclick="switchTab('deadlines')" class="text-xs font-extrabold text-rose-600 hover:text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl whitespace-nowrap">
+                    Tất cả →
+                  </button>
+                </div>
+              </div>
+
+              <div id="home-urgent-deadlines" class="space-y-3 flex-1">
+                <!-- Render bằng JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: KHO TRUYỆN TEAM ==================== -->
+      <section id="tab-library" class="tab-pane hidden space-y-6">
+        <!-- Header & Nút thêm truyện -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/90 p-6 rounded-3xl border border-amber-200/80 shadow-xs">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-chestnut-dark flex items-center gap-2.5">
+              <svg class="w-7 h-7"><use href="#icon-chestnut"/></svg>
+              <span>Kho Truyện Của Team</span>
+            </h2>
+            <p class="text-sm text-stone-500 font-semibold mt-0.5">Quản lý toàn bộ dự án, link Raw/Drive và tự động cập nhật số chương từ QC/Beta.</p>
+          </div>
+          <button data-leader-only onclick="openSeriesModal()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-chestnut to-amber-700 hover:from-chestnut-dark hover:to-amber-800 text-white font-bold text-sm shadow-md shadow-amber-900/15 transition btn-bounce flex items-center justify-center gap-2">
+            <span>➕</span> Nhập Truyện Mới
+          </button>
+        </div>
+
+        <!-- Thanh Tìm kiếm & Lọc trạng thái -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400">🔍</span>
+            <input type="text" id="series-search" oninput="renderLibrary()" placeholder="Tìm theo tên truyện, tên gốc hoặc thể loại..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/90 border border-amber-200/80 text-sm font-semibold text-stone-700 focus:outline-none focus:ring-2 focus:ring-chestnut/40" />
+          </div>
+          <select id="series-status-filter" onchange="renderLibrary()" class="px-4 py-3 rounded-2xl bg-white/90 border border-amber-200/80 text-sm font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-chestnut/40">
+            <option value="ALL">🌈 Tất cả trạng thái</option>
+            <option value="Đang tiến hành">🌱 Đang tiến hành</option>
+            <option value="Hoàn thành">🌸 Hoàn thành</option>
+            <option value="Tạm ngưng">💤 Tạm ngưng</option>
+          </select>
+        </div>
+
+        <!-- Lưới hiển thị các bộ truyện -->
+        <div id="series-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Render bằng JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: QUẢN LÝ THÀNH VIÊN ==================== -->
+      <section id="tab-members" class="tab-pane hidden space-y-6">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/90 p-6 rounded-3xl border border-pink-200/80 shadow-xs">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-chestnut-dark flex items-center gap-2.5">
+              <span>🧸</span> Bảng Thành Viên Nhà Hạt Dẻ
+            </h2>
+            <p class="text-sm text-stone-500 font-semibold mt-0.5">Danh sách nhân sự, biệt danh, link Facebook, chức vụ và trạng thái nhận hàng.</p>
+          </div>
+          <button onclick="openMemberModal()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 text-white font-bold text-sm shadow-md shadow-pink-200 transition btn-bounce flex items-center justify-center gap-2">
+            <span>🎀</span> Thêm Thành Viên
+          </button>
+        </div>
+
+        <!-- Bộ lọc chức vụ & tìm kiếm -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400">🔍</span>
+            <input type="text" id="member-search" oninput="renderMembers()" placeholder="Tìm biệt danh, tên Facebook hoặc bộ đang ôm..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/90 border border-pink-200/80 text-sm font-semibold text-stone-700 focus:outline-none focus:ring-2 focus:ring-pink-300" />
+          </div>
+          <select id="member-role-filter" onchange="renderMembers()" class="px-4 py-3 rounded-2xl bg-white/90 border border-pink-200/80 text-sm font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-pink-300">
+            <option value="ALL">✨ Tất cả chức vụ</option>
+            <option value="Trans">✍️ Trans (Dịch thuật)</option>
+            <option value="Edit / Typeset">🎨 Edit / Typeset</option>
+            <option value="Clean / Redraw">🖌️ Clean / Redraw</option>
+            <option value="QC / Beta">🔍 QC / Beta</option>
+            <option value="Leader">👑 Leader</option>
+          </select>
+        </div>
+
+        <!-- Bảng thành viên chỉn chu -->
+        <div class="rounded-3xl bg-white/95 border border-pink-200/80 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-gradient-to-r from-pink-50 via-amber-50 to-purple-50 border-b border-pink-200/70 text-xs font-extrabold uppercase tracking-wider text-chestnut-dark">
+                  <th class="py-4 px-5">Thành viên</th>
+                  <th class="py-4 px-4">Facebook / Discord / Gmail</th>
+                  <th class="py-4 px-4">Chức vụ</th>
+                  <th class="py-4 px-4">Bộ đang ôm</th>
+                  <th class="py-4 px-4 text-center">Đã xong</th>
+                  <th class="py-4 px-4">Trạng thái</th>
+                  <th class="py-4 px-5 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="members-table-body" class="divide-y divide-amber-100 text-sm">
+                <!-- Render bằng JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: CHẠY DEADLINE ==================== -->
+      <section id="tab-deadlines" class="tab-pane hidden space-y-6">
+        <!-- Header -->
+        <div class="bg-white/90 p-6 rounded-3xl border border-emerald-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-chestnut-dark flex items-center gap-2.5">
+              <span>⏰</span> Trạm Điều Phối Deadline
+            </h2>
+            <p class="text-sm text-stone-500 font-semibold mt-0.5">
+              Phân công chương mới cho mem. Khi tick <span class="text-emerald-600 font-extrabold">Done</span> ở khâu <span class="px-2 py-0.5 rounded-lg bg-purple-100 text-purple-800 font-extrabold text-xs">QC / Beta</span>, Kho truyện sẽ tự động tăng 1 chương!
+            </p>
+          </div>
+          <div class="flex items-center gap-2 bg-amber-50 px-4 py-2.5 rounded-2xl border border-amber-200/80 self-start">
+            <svg class="w-6 h-6"><use href="#icon-chestnut"/></svg>
+            <div class="text-xs">
+              <p class="font-extrabold text-chestnut-dark">Đồng bộ Kho tự động</p>
+              <p class="text-emerald-700 font-bold">● Đang kích hoạt</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Nhập Deadline Mới (Chỉ Leader thấy) -->
+        <form id="deadline-form" data-leader-only onsubmit="handleAddDeadline(event)" class="rounded-3xl bg-white/95 p-6 border-2 border-amber-200/80 shadow-sm space-y-4">
+          <h3 class="font-display font-extrabold text-base text-chestnut-dark flex items-center gap-2">
+            <span>📝</span> Giao Deadline Mới
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <!-- Chọn Bộ Truyện -->
+            <div class="lg:col-span-1">
+              <label class="block text-xs font-extrabold text-stone-600 mb-1">Bộ truyện *</label>
+              <select id="dl-series" required class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-100 border border-amber-200 text-sm font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-chestnut/40">
+                <!-- Render JS -->
+              </select>
+            </div>
+
+            <!-- Tên / Số Chương -->
+            <div>
+              <label class="block text-xs font-extrabold text-stone-600 mb-1">Chương *</label>
+              <input type="text" id="dl-chapter" required placeholder="VD: Chap 12" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-100 border border-amber-200 text-sm font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-chestnut/40" />
+            </div>
+
+            <!-- Chọn Thành Viên (Có gõ tìm kiếm nhanh) -->
+            <div class="relative">
+              <label class="block text-xs font-extrabold text-stone-600 mb-1">Thành viên * <span class="text-[10px] font-semibold text-amber-700">(gõ để tìm)</span></label>
+              <input type="hidden" id="dl-member" required />
+              <div class="relative">
+                <input type="text" id="dl-member-search" autocomplete="off"
+                  onfocus="openMemberDropdown()"
+                  oninput="filterMemberDropdown(this.value)"
+                  placeholder="🔍 Gõ biệt danh hoặc tên..."
+                  class="w-full px-3.5 py-2.5 pr-8 rounded-2xl bg-pink-50/60 border border-pink-200 text-sm font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-pink-300" />
+                <button type="button" onclick="clearMemberSearchInput()" id="dl-member-clear" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-rose-500 font-bold">✕</button>
+              </div>
+              <div id="dl-member-dropdown" class="hidden absolute z-30 left-0 right-0 mt-1.5 max-h-56 overflow-y-auto rounded-2xl bg-white border-2 border-pink-200 shadow-xl p-1.5 space-y-1">
+                <!-- Render danh sách thành viên khớp tìm kiếm -->
+              </div>
+            </div>
+
+            <!-- Chức Vụ / Khâu -->
+            <div>
+              <label class="block text-xs font-extrabold text-stone-600 mb-1">Khâu đảm nhận *</label>
+              <select id="dl-role" required class="w-full px-3.5 py-2.5 rounded-2xl bg-purple-50/60 border border-purple-200 text-sm font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-purple-300">
+                <option value="Trans">✍️ Trans</option>
+                <option value="Clean / Redraw">🖌️ Clean / Redraw</option>
+                <option value="Edit / Typeset">🎨 Edit / Typeset</option>
+                <option value="QC / Beta">🔍 QC / Beta (+1 Kho)</option>
+              </select>
+            </div>
+
+            <!-- Hạn chót -->
+            <div>
+              <label class="block text-xs font-extrabold text-stone-600 mb-1">Hạn chót (Deadline) *</label>
+              <input type="date" id="dl-date" required class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-sm font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-300" />
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-sm shadow-md shadow-emerald-200 transition btn-bounce flex items-center gap-2">
+              <span>🚀</span> Thêm Vào Danh Sách Deadline
+            </button>
+          </div>
+        </form>
+
+        <!-- Bộ lọc Deadline + Ô mem gõ tên kiếm dl cực lẹ -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white/80 p-4 rounded-3xl border border-amber-200/70">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setDeadlineFilter('PENDING')" id="dl-filter-PENDING" class="dl-filter-btn px-4 py-2 rounded-2xl text-xs font-extrabold bg-chestnut text-white shadow-xs">⏳ Đang chạy</button>
+            <button onclick="setDeadlineFilter('QC')" id="dl-filter-QC" class="dl-filter-btn px-4 py-2 rounded-2xl text-xs font-extrabold bg-white text-purple-800 border border-purple-200">🔍 Chờ QC / Beta</button>
+            <button onclick="setDeadlineFilter('DONE')" id="dl-filter-DONE" class="dl-filter-btn px-4 py-2 rounded-2xl text-xs font-extrabold bg-white text-emerald-800 border border-emerald-200">✅ Đã xong</button>
+            <button onclick="setDeadlineFilter('ALL')" id="dl-filter-ALL" class="dl-filter-btn px-4 py-2 rounded-2xl text-xs font-extrabold bg-white text-stone-600 border border-stone-200">📋 Tất cả</button>
+          </div>
+
+          <!-- Thanh tìm kiếm nhanh theo tên mem / truyện để tick dl -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 sm:w-64">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm">🔍</span>
+              <input type="text" id="dl-quick-search" oninput="renderDeadlines()" placeholder="Gõ tên mình để tìm dl..." class="w-full pl-9 pr-8 py-2 rounded-2xl bg-pink-50/70 border-2 border-pink-200 text-xs font-extrabold text-stone-700 focus:outline-none focus:ring-2 focus:ring-pink-300" />
+              <button type="button" onclick="clearDeadlineQuickSearch()" id="dl-quick-clear" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-rose-500 font-bold">✕</button>
+            </div>
+            <button type="button" onclick="filterMyDeadlines()" id="btn-my-deadlines" class="px-3.5 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-chestnut-dark text-xs font-extrabold border border-amber-300 transition btn-bounce whitespace-nowrap" title="Lọc nhanh deadline của bạn">
+              🙋 Của tôi
+            </button>
+            <select id="dl-filter-series" onchange="renderDeadlines()" class="px-3.5 py-2 rounded-2xl bg-white border border-amber-200 text-xs font-bold text-stone-700">
+              <option value="ALL">📚 Tất cả bộ truyện</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Danh sách Deadline -->
+        <div id="deadlines-list" class="space-y-3">
+          <!-- Render bằng JS -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== MODAL THÊM / SỬA TRUYỆN ==================== -->
+  <div id="series-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 border-2 border-amber-200 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-amber-100 pb-3">
+        <h3 id="series-modal-title" class="font-display font-extrabold text-xl text-chestnut-dark flex items-center gap-2">
+          <span>📚</span> Nhập Truyện Mới Vào Kho
+        </h3>
+        <button onclick="closeSeriesModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-rose-100 text-stone-600 hover:text-rose-600 font-bold">✕</button>
+      </div>
+
+      <form id="series-form" onsubmit="handleSaveSeries(event)" class="space-y-4">
+        <input type="hidden" id="series-id" />
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">Tên truyện (Tiếng Việt) *</label>
+          <input type="text" id="series-title" required placeholder="VD: Công Tước Hạt Dẻ Đừng Khóc Nhè" class="w-full px-4 py-2.5 rounded-2xl bg-cream-100 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-chestnut/40" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Tên gốc / Tên khác</label>
+            <input type="text" id="series-alt" placeholder="VD: 도토리 공작님" class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-chestnut/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Thể loại</label>
+            <select id="series-genre" class="w-full px-3.5 py-2.5 rounded-2xl bg-pink-50/50 border border-pink-200 text-sm font-bold text-stone-700 focus:outline-none">
+              <option value="Manhwa">🇰🇷 Manhwa</option>
+              <option value="Manga">🇯🇵 Manga</option>
+              <option value="Manhua">🇨🇳 Manhua</option>
+              <option value="Novel">📖 Novel</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Chương hiện tại *</label>
+            <input type="number" id="series-current" min="0" value="0" required class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/50 border border-emerald-200 text-sm font-extrabold text-emerald-900 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Tổng số chương</label>
+            <input type="number" id="series-total" min="0" value="0" placeholder="0 = chưa rõ" class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm font-bold text-stone-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Trạng thái</label>
+            <select id="series-status" class="w-full px-3 py-2.5 rounded-2xl bg-amber-50/60 border border-amber-200 text-sm font-bold text-stone-700 focus:outline-none">
+              <option value="Đang tiến hành">🌱 Đang làm</option>
+              <option value="Hoàn thành">🌸 Hoàn thành</option>
+              <option value="Tạm ngưng">💤 Tạm ngưng</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">Link Ảnh Bìa (URL - để trống sẽ dùng bìa pastel cute)</label>
+          <input type="url" id="series-cover" placeholder="https://..." class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-chestnut/40" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-extrabold text-stone-500 mb-1">Link Raw</label>
+            <input type="url" id="series-raw" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-stone-500 mb-1">Link Drive Team</label>
+            <input type="url" id="series-drive" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-stone-500 mb-1">Link Đăng Truyện</label>
+            <input type="url" id="series-release" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-amber-100">
+          <button type="button" onclick="closeSeriesModal()" class="px-5 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold text-sm transition">Hủy</button>
+          <button type="submit" class="px-6 py-2.5 rounded-2xl bg-chestnut hover:bg-chestnut-dark text-white font-bold text-sm shadow-md transition btn-bounce">Lưu vào kho 🌰</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL THÊM / SỬA THÀNH VIÊN ==================== -->
+  <div id="member-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border-2 border-pink-200 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-3">
+        <h3 id="member-modal-title" class="font-display font-extrabold text-xl text-chestnut-dark flex items-center gap-2">
+          <span>🧸</span> Thêm Thành Viên Mới
+        </h3>
+        <button onclick="closeMemberModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-rose-100 text-stone-600 hover:text-rose-600 font-bold">✕</button>
+      </div>
+
+      <form id="member-form" onsubmit="handleSaveMember(event)" class="space-y-4">
+        <input type="hidden" id="member-id" />
+        <div class="grid grid-cols-4 gap-3">
+          <div class="col-span-1">
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Icon</label>
+            <select id="member-emoji" class="w-full px-2 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-lg text-center">
+              <option value="🌰">🌰</option>
+              <option value="🐰">🐰</option>
+              <option value="🐱">🐱</option>
+              <option value="🐶">🐶</option>
+              <option value="🦊">🦊</option>
+              <option value="🐻">🐻</option>
+              <option value="🐼">🐼</option>
+              <option value="🍓">🍓</option>
+              <option value="🍑">🍑</option>
+              <option value="🌸">🌸</option>
+            </select>
+          </div>
+          <div class="col-span-3">
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Biệt danh trong team *</label>
+            <input type="text" id="member-nickname" required placeholder="VD: Bé Hạt Dẻ, Thỏ Bông..." class="w-full px-4 py-2.5 rounded-2xl bg-cream-100 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-pink-300" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">Gmail đăng nhập *</label>
+          <input type="email" id="member-email" required placeholder="VD: hatdenho@gmail.com" class="w-full px-4 py-2.5 rounded-2xl bg-amber-50/70 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300" />
+          <p class="text-[11px] text-stone-400 mt-1">Dùng Gmail này để đăng nhập và nhận diện quyền hạn tự động.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">Tên Facebook *</label>
+          <input type="text" id="member-fbName" required placeholder="VD: Nguyễn Thị Trà Sữa" class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pink-300" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Tên Discord</label>
+            <input type="text" id="member-discord" placeholder="VD: hatdenho#1234" class="w-full px-3.5 py-2.5 rounded-2xl bg-indigo-50/50 border border-indigo-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Link Facebook (tùy chọn)</label>
+            <input type="url" id="member-fbUrl" placeholder="https://facebook.com/..." class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Chức vụ chính</label>
+            <select id="member-role" onchange="syncLeaderCheckboxWithRole()" class="w-full px-3.5 py-2.5 rounded-2xl bg-pink-50/40 border border-pink-200 text-sm font-bold text-stone-700 focus:outline-none">
+              <option value="Trans">✍️ Trans</option>
+              <option value="Edit / Typeset">🎨 Edit / Typeset</option>
+              <option value="Clean / Redraw">🖌️ Clean / Redraw</option>
+              <option value="QC / Beta">🔍 QC / Beta</option>
+              <option value="Leader">👑 Leader</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Trạng thái hoạt động</label>
+            <select id="member-status" class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm font-bold text-stone-700 focus:outline-none">
+              <option value="Đang rảnh">🟢 Đang rảnh</option>
+              <option value="Đang ôm bom">🔥 Đang ôm bom</option>
+              <option value="Nghỉ phép">💤 Nghỉ phép</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">Bộ truyện đang phụ trách</label>
+          <input type="text" id="member-assignedSeries" placeholder="VD: Công Tước Hạt Dẻ, Tiệm Bánh Mì..." class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-300" />
+        </div>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-amber-50/80 border border-amber-200/80 cursor-pointer select-none">
+          <input type="checkbox" id="member-isLeader" class="w-4 h-4 accent-amber-600 rounded" />
+          <span class="text-xs font-extrabold text-chestnut-dark">👑 Cấp quyền Leader (Toàn quyền sửa Kho, Thành viên & Deadline)</span>
+        </label>
+
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-purple-100">
+          <button type="button" onclick="closeMemberModal()" class="px-5 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold text-sm transition">Hủy</button>
+          <button type="submit" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-400 hover:from-purple-600 hover:to-indigo-500 text-white font-bold text-sm shadow-md shadow-purple-200 transition btn-bounce">Lưu thành viên 🧸</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CỔNG CHÀO ĐĂNG NHẬP / ĐĂNG KÝ KHI VÀO LINK ==================== -->
+  <div id="auth-gate-modal" class="fixed inset-0 z-50 hidden bg-amber-950/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border-2 border-amber-200 shadow-2xl space-y-5 my-auto relative">
+      <!-- Nút đóng nhẹ nếu đã đăng nhập hoặc muốn xem trước -->
+      <button type="button" onclick="dismissAuthGate()" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-stone-100 hover:bg-rose-100 text-stone-500 hover:text-rose-600 font-bold text-xs" title="Đóng tạm">✕</button>
+
+      <!-- Header Hạt Dẻ -->
+      <div class="text-center space-y-1.5 pt-1">
+        <svg class="w-14 h-14 mx-auto chestnut-float"><use href="#icon-chestnut"/></svg>
+        <h3 class="font-display font-extrabold text-2xl text-chestnut-dark">Chào mừng đến nhà Hạt Dẻ!</h3>
+        <p class="text-xs text-stone-500 font-semibold">Vui lòng đăng nhập bằng Gmail hoặc đăng ký thành viên mới để tiếp tục 🌰</p>
+      </div>
+
+      <!-- Chuyển tab Đăng nhập / Đăng ký -->
+      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-cream-100 border border-amber-200/80">
+        <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-extrabold bg-chestnut text-white shadow-xs transition">
+          📧 Đăng nhập Gmail
+        </button>
+        <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-extrabold text-stone-600 hover:text-chestnut-dark transition">
+          🎀 Đăng ký mới
+        </button>
+      </div>
+
+      <!-- FORM 1: ĐĂNG NHẬP BẰNG GMAIL -->
+      <form id="auth-login-form" onsubmit="handleGmailLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1.5">Địa chỉ Gmail của bạn *</label>
+          <input type="email" id="login-gmail-input" required placeholder="VD: nan378952@gmail.com" class="w-full px-4 py-3 rounded-2xl bg-cream-100 border-2 border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-chestnut/40" />
+        </div>
+
+        <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200/70 text-[11px] text-stone-600 leading-relaxed">
+          💡 Nhập đúng Gmail đã đăng ký trong bảng thành viên để tự động mở khóa quyền <b>Leader</b> hoặc <b>Thành viên</b> của bạn.
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-chestnut to-amber-700 hover:from-chestnut-dark hover:to-amber-800 text-white font-extrabold text-sm shadow-md shadow-amber-900/15 transition btn-bounce">
+          Vào Nhà Hạt Dẻ 🌰
+        </button>
+      </form>
+
+      <!-- FORM 2: ĐĂNG KÝ THÀNH VIÊN MỚI & GỬI VỀ GMAIL LEADER -->
+      <form id="auth-register-form" onsubmit="handleMemberRegister(event)" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">1. Tên Facebook của bạn *</label>
+          <input type="text" id="reg-fbName" required placeholder="VD: Nguyễn Thị Trà Sữa" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-100 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-pink-300" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">2. Biệt danh *</label>
+            <input type="text" id="reg-nickname" required placeholder="VD: Bé Hạt Dẻ" class="w-full px-3.5 py-2.5 rounded-2xl bg-pink-50/60 border border-pink-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-pink-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">3. Tên Discord *</label>
+            <input type="text" id="reg-discord" required placeholder="VD: hatdenho#1234" class="w-full px-3.5 py-2.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">4. Chức vụ đăng ký *</label>
+            <select id="reg-role" required class="w-full px-3.5 py-2.5 rounded-2xl bg-purple-50/60 border border-purple-200 text-sm font-bold text-stone-700 focus:outline-none">
+              <option value="Trans">✍️ Trans</option>
+              <option value="Edit / Typeset">🎨 Edit / Typeset</option>
+              <option value="Clean / Redraw">🖌️ Clean / Redraw</option>
+              <option value="QC / Beta">🔍 QC / Beta</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">5. Gmail của bạn *</label>
+            <input type="email" id="reg-email" required placeholder="ban@gmail.com" class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-300" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-pink-50/80 border border-pink-200/80 text-[11px] text-stone-600 leading-relaxed">
+          📨 Thông tin đăng ký sẽ được lưu vào bảng thành viên và tự động gửi thông báo về Gmail của Leader (<b>nan378952@gmail.com</b>).
+        </div>
+
+        <button type="submit" id="reg-submit-btn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 text-white font-extrabold text-sm shadow-md shadow-pink-200 transition btn-bounce">
+          Đăng ký & Gửi về Leader 🎀
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SAO LƯU / KHÔI PHỤC DỮ LIỆU ==================== -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border-2 border-amber-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-amber-100 pb-3">
+        <h3 class="font-display font-extrabold text-lg text-chestnut-dark flex items-center gap-2">
+          <span>💾</span> Sao Lưu & Chia Sẻ Dữ Liệu
+        </h3>
+        <button onclick="closeBackupModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-rose-100 text-stone-600 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-stone-600 leading-relaxed">
+        Dữ liệu của team được lưu tự động trên trình duyệt này. Bạn có thể tải file <b>JSON</b> về để gửi cho thành viên khác hoặc sao lưu an toàn nhé!
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="exportDataJSON()" class="py-3 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-chestnut-dark font-extrabold text-xs flex flex-col items-center gap-1.5 transition">
+          <span class="text-xl">📤</span>
+          <span>Xuất file JSON</span>
+        </button>
+        <label class="py-3 px-4 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold text-xs flex flex-col items-center gap-1.5 transition cursor-pointer">
+          <span class="text-xl">📥</span>
+          <span>Nhập file JSON</span>
+          <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden" />
+        </label>
+      </div>
+      <div class="pt-2 border-t border-stone-100 flex justify-between items-center">
+        <button onclick="resetDemoData()" class="text-xs font-bold text-rose-500 hover:underline">🔄 Khôi phục dữ liệu mẫu</button>
+        <button onclick="closeBackupModal()" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 font-bold text-xs">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST THÔNG BÁO CUTE ==================== -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // ==================== 1. DỮ LIỆU KHỞI TẠO & LOCALSTORAGE ====================
+    const STORAGE_KEY = 'hat_de_scanlation_data_v1';
+    const SESSION_EMAIL_KEY = 'hat_de_logged_in_email_v1';
+    const LEADER_NOTIFY_EMAIL = 'nan378952@gmail.com';
+
+    const DEFAULT_DATA = {
+      notice: "🌸 Chào mừng các bé đến với nhà Hạt Dẻ!\n• Quy tắc đặt tên file: [TênTruyện]_ChapXX_[Khâu]_[Nickname]\n• Nhớ đẩy raw & bản dịch lên Drive chung trước 21h tối thứ 6 hàng tuần nha.\n• Tick Done QC/Beta xong là kho tự động nhảy số chương luôn nhé!",
+      series: [
+        {
+          id: 's1',
+          title: 'Công Tước Hạt Dẻ Đừng Khóc Nhè',
+          altTitle: '도토리 공작님 울지 마세요',
+          genre: 'Manhwa',
+          status: 'Đang tiến hành',
+          currentChap: 24,
+          totalChap: 60,
+          cover: '',
+          pastelBg: 'from-amber-100 via-orange-100 to-rose-100',
+          rawUrl: 'https://google.com',
+          driveUrl: 'https://drive.google.com',
+          releaseUrl: 'https://google.com'
+        },
+        {
+          id: 's2',
+          title: 'Tiệm Bánh Mì Nhỏ Của Phù Thủy Tập Sự',
+          altTitle: '見習い魔女の小さなパン屋さん',
+          genre: 'Manga',
+          status: 'Đang tiến hành',
+          currentChap: 15,
+          totalChap: 32,
+          cover: '',
+          pastelBg: 'from-pink-100 via-purple-100 to-indigo-100',
+          rawUrl: 'https://google.com',
+          driveUrl: 'https://drive.google.com',
+          releaseUrl: ''
+        },
+        {
+          id: 's3',
+          title: 'Sau Khi Xuyên Thành Tiểu Thư Trà Sữa',
+          altTitle: '穿成奶茶千金后我爆红了',
+          genre: 'Manhua',
+          status: 'Đang tiến hành',
+          currentChap: 42,
+          totalChap: 0,
+          cover: '',
+          pastelBg: 'from-emerald-100 via-teal-100 to-cyan-100',
+          rawUrl: '',
+          driveUrl: 'https://drive.google.com',
+          releaseUrl: 'https://google.com'
+        }
+      ],
+      members: [
+        {
+          id: 'm1',
+          nickname: 'Mẹ Hạt Dẻ',
+          emoji: '🌰',
+          email: 'nan378952@gmail.com',
+          fbName: 'Trần Thảo Nguyên',
+          discord: 'mehatde#0001',
+          fbUrl: 'https://facebook.com',
+          role: 'Leader',
+          isLeader: true,
+          assignedSeries: 'Công Tước Hạt Dẻ, Tiệm Bánh Mì',
+          completedCount: 48,
+          status: 'Đang ôm bom'
+        },
+        {
+          id: 'm2',
+          nickname: 'Thỏ Bông',
+          emoji: '🐰',
+          email: 'thobong.trans@gmail.com',
+          fbName: 'Lê Minh Anh',
+          discord: 'thobong.trans',
+          fbUrl: 'https://facebook.com',
+          role: 'Trans',
+          isLeader: false,
+          assignedSeries: 'Công Tước Hạt Dẻ Đừng Khóc Nhè',
+          completedCount: 35,
+          status: 'Đang rảnh'
+        },
+        {
+          id: 'm3',
+          nickname: 'Mèo Mướp',
+          emoji: '🐱',
+          email: 'meomuop.edit@gmail.com',
+          fbName: 'Nguyễn Hoàng Nam',
+          discord: 'meomuop#2025',
+          fbUrl: 'https://facebook.com',
+          role: 'Edit / Typeset',
+          isLeader: false,
+          assignedSeries: 'Tiệm Bánh Mì Nhỏ, Tiểu Thư Trà Sữa',
+          completedCount: 41,
+          status: 'Đang ôm bom'
+        },
+        {
+          id: 'm4',
+          nickname: 'Dâu Tây',
+          emoji: '🍓',
+          email: 'dautay.qc@gmail.com',
+          fbName: 'Phạm Khánh Linh',
+          discord: 'dautay.qc',
+          fbUrl: 'https://facebook.com',
+          role: 'QC / Beta',
+          isLeader: true,
+          assignedSeries: 'Tất cả các bộ',
+          completedCount: 52,
+          status: 'Đang rảnh'
+        },
+        {
+          id: 'm5',
+          nickname: 'Cáo Nhỏ',
+          emoji: '🦊',
+          email: 'caonho.clean@gmail.com',
+          fbName: 'Đỗ Gia Huy',
+          discord: 'caonho_art',
+          fbUrl: 'https://facebook.com',
+          role: 'Clean / Redraw',
+          isLeader: false,
+          assignedSeries: 'Tiểu Thư Phản Diện',
+          completedCount: 29,
+          status: 'Nghỉ phép'
+        }
+      ],
+      deadlines: [
+        {
+          id: 'd1',
+          seriesId: 's1',
+          chapter: 'Chap 25',
+          memberId: 'm4',
+          role: 'QC / Beta',
+          dueDate: getRelativeDate(1),
+          done: false
+        },
+        {
+          id: 'd2',
+          seriesId: 's2',
+          chapter: 'Chap 16',
+          memberId: 'm4',
+          role: 'QC / Beta',
+          dueDate: getRelativeDate(0),
+          done: false
+        },
+        {
+          id: 'd3',
+          seriesId: 's1',
+          chapter: 'Chap 26',
+          memberId: 'm2',
+          role: 'Trans',
+          dueDate: getRelativeDate(3),
+          done: false
+        },
+        {
+          id: 'd4',
+          seriesId: 's3',
+          chapter: 'Chap 43',
+          memberId: 'm3',
+          role: 'Edit / Typeset',
+          dueDate: getRelativeDate(-1),
+          done: false
+        },
+        {
+          id: 'd5',
+          seriesId: 's1',
+          chapter: 'Chap 24',
+          memberId: 'm4',
+          role: 'QC / Beta',
+          dueDate: getRelativeDate(-2),
+          done: true
+        }
+      ]
+    };
+
+    function getRelativeDate(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      return d.toISOString().split('T')[0];
+    }
+
+    let appData = loadData();
+    let currentDeadlineFilter = 'PENDING';
+    let loggedInEmail = (localStorage.getItem(SESSION_EMAIL_KEY) || '').trim().toLowerCase();
+    let authGateDismissed = false;
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.series) && Array.isArray(parsed.members) && Array.isArray(parsed.deadlines)) {
+            parsed.members.forEach(m => {
+              if (typeof m.isLeader !== 'boolean') {
+                m.isLeader = m.role === 'Leader';
+              }
+              if (typeof m.email !== 'string') {
+                m.email = '';
+              }
+              if (typeof m.discord !== 'string') {
+                m.discord = '';
+              }
+            });
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Lỗi đọc dữ liệu:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        updateBadges();
+      } catch (e) {
+        showToast('Không thể lưu dữ liệu vào trình duyệt!', 'error');
+      }
+    }
+
+    // ==================== 2. PHÂN QUYỀN LEADER / THÀNH VIÊN QUA GMAIL ====================
+    function getCurrentMember() {
+      if (!loggedInEmail) return null;
+      return appData.members.find(m => (m.email || '').trim().toLowerCase() === loggedInEmail) || null;
+    }
+
+    function isLeaderMode() {
+      const member = getCurrentMember();
+      return !!(member && (member.isLeader || member.role === 'Leader'));
+    }
+
+    function applyRolePermissions() {
+      const leader = isLeaderMode();
+      document.querySelectorAll('[data-leader-only]').forEach(el => {
+        if (leader) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      const currentMember = getCurrentMember();
+      const welcomeEl = document.getElementById('home-welcome-name');
+      if (welcomeEl) {
+        welcomeEl.textContent = currentMember ? `${currentMember.emoji} ${currentMember.nickname}` : 'nhà Hạt Dẻ';
+      }
+
+      const sidebarAuth = document.getElementById('sidebar-auth-card');
+      const mobileAuthBtn = document.getElementById('mobile-auth-btn');
+
+      if (currentMember) {
+        if (sidebarAuth) {
+          sidebarAuth.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm">${currentMember.emoji}</span>
+                  <span class="text-xs font-extrabold text-chestnut-dark truncate">${escapeHTML(currentMember.nickname)}</span>
+                  ${leader
+                    ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[9px] font-extrabold">👑 Leader</span>'
+                    : '<span class="px-1.5 py-0.5 rounded-full bg-pink-100 text-pink-800 text-[9px] font-extrabold">🧸 Mem</span>'}
+                </div>
+                <p class="text-[10px] text-stone-500 font-semibold truncate mt-0.5">${escapeHTML(currentMember.email)}</p>
+              </div>
+              <button onclick="logoutGmail()" class="px-2 py-1 rounded-xl bg-white hover:bg-rose-50 text-stone-500 hover:text-rose-600 text-[10px] font-extrabold border border-stone-200 shrink-0" title="Đăng xuất">
+                Thoát
+              </button>
+            </div>
+          `;
+        }
+        if (mobileAuthBtn) {
+          mobileAuthBtn.innerHTML = `${currentMember.emoji} ${escapeHTML(currentMember.nickname)}`;
+        }
+      } else {
+        if (sidebarAuth) {
+          sidebarAuth.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] text-stone-600 font-semibold leading-tight">
+                Đăng nhập Gmail để nhận diện quyền hạn
+              </div>
+              <button onclick="openAuthGate('login')" class="px-3 py-1.5 rounded-xl bg-chestnut hover:bg-chestnut-dark text-white text-[11px] font-extrabold shadow-xs shrink-0 transition btn-bounce">
+                📧 Đăng nhập
+              </button>
+            </div>
+          `;
+        }
+        if (mobileAuthBtn) {
+          mobileAuthBtn.innerHTML = '📧 Đăng nhập';
+        }
+      }
+    }
+
+    // ==================== CỔNG ĐĂNG NHẬP / ĐĂNG KÝ ====================
+    function openAuthGate(defaultTab = 'login') {
+      const modal = document.getElementById('auth-gate-modal');
+      if (!modal) return;
+      switchAuthTab(defaultTab);
+      const loginInput = document.getElementById('login-gmail-input');
+      if (loginInput) loginInput.value = loggedInEmail || '';
+      modal.classList.remove('hidden');
+    }
+
+    function dismissAuthGate() {
+      authGateDismissed = true;
+      const modal = document.getElementById('auth-gate-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById('auth-login-form');
+      const regForm = document.getElementById('auth-register-form');
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabReg = document.getElementById('auth-tab-register');
+
+      if (tab === 'register') {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.className = 'py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-pink-500 to-rose-400 text-white shadow-xs transition';
+        tabLogin.className = 'py-2 rounded-xl text-xs font-extrabold text-stone-600 hover:text-chestnut-dark transition';
+      } else {
+        regForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        tabLogin.className = 'py-2 rounded-xl text-xs font-extrabold bg-chestnut text-white shadow-xs transition';
+        tabReg.className = 'py-2 rounded-xl text-xs font-extrabold text-stone-600 hover:text-chestnut-dark transition';
+      }
+    }
+
+    function handleGmailLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-gmail-input').value.trim().toLowerCase();
+      if (!email) return;
+
+      const matched = appData.members.find(m => (m.email || '').trim().toLowerCase() === email);
+      if (!matched) {
+        showToast('Gmail này chưa có trong danh sách! Chuyển sang tab Đăng ký mới nhé 🎀', 'warning');
+        switchAuthTab('register');
+        document.getElementById('reg-email').value = email;
+        return;
+      }
+
+      loggedInEmail = email;
+      localStorage.setItem(SESSION_EMAIL_KEY, loggedInEmail);
+      dismissAuthGate();
+      renderAll();
+
+      const roleLabel = (matched.isLeader || matched.role === 'Leader') ? '👑 Leader' : '🧸 Thành viên';
+      showToast(`Chào mừng ${matched.emoji} ${matched.nickname} (${roleLabel}) đã đăng nhập!`, 'success');
+    }
+
+    async function handleMemberRegister(e) {
+      e.preventDefault();
+      const fbName = document.getElementById('reg-fbName').value.trim();
+      const nickname = document.getElementById('reg-nickname').value.trim();
+      const discord = document.getElementById('reg-discord').value.trim();
+      const role = document.getElementById('reg-role').value;
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+
+      if (!fbName || !nickname || !discord || !email) return;
+
+      const submitBtn = document.getElementById('reg-submit-btn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ Đang lưu & gửi về Gmail Leader...';
+      }
+
+      const existing = appData.members.find(m => (m.email || '').trim().toLowerCase() === email);
+      if (existing) {
+        existing.fbName = fbName;
+        existing.nickname = nickname;
+        existing.discord = discord;
+        existing.role = existing.isLeader ? existing.role : role;
+      } else {
+        const emojis = ['🌰', '🐰', '🐱', '🦊', '🐻', '🍓', '🍑', '🌸'];
+        const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+        appData.members.push({
+          id: 'm_' + Date.now(),
+          nickname,
+          emoji: randomEmoji,
+          email,
+          fbName,
+          discord,
+          fbUrl: '',
+          role,
+          isLeader: false,
+          assignedSeries: '',
+          completedCount: 0,
+          status: 'Đang rảnh'
+        });
+      }
+
+      saveData();
+      loggedInEmail = email;
+      localStorage.setItem(SESSION_EMAIL_KEY, loggedInEmail);
+
+      // Gửi email thông báo đăng ký thành viên mới về nan378952@gmail.com qua FormSubmit
+      let sentViaApi = false;
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${LEADER_NOTIFY_EMAIL}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            _subject: `[Hạt Dẻ Scanlation] Thành viên mới đăng ký: ${nickname}`,
+            'Tên Facebook': fbName,
+            'Biệt danh': nickname,
+            'Tên Discord': discord,
+            'Chức vụ đăng ký': role,
+            'Gmail thành viên': email,
+            'Thời gian đăng ký': new Date().toLocaleString('vi-VN')
+          })
+        });
+        if (res.ok) {
+          sentViaApi = true;
+        }
+      } catch (err) {
+        console.warn('FormSubmit fallback sang mailto:', err);
+      }
+
+      if (!sentViaApi) {
+        const subject = encodeURIComponent(`[Hạt Dẻ Scanlation] Đăng ký thành viên mới: ${nickname}`);
+        const body = encodeURIComponent(
+          `Chào Leader,\n\nCó thành viên mới vừa đăng ký vào web nhóm dịch:\n` +
+          `• Tên Facebook: ${fbName}\n` +
+          `• Biệt danh: ${nickname}\n` +
+          `• Tên Discord: ${discord}\n` +
+          `• Chức vụ: ${role}\n` +
+          `• Gmail: ${email}\n`
+        );
+        const mailLink = document.createElement('a');
+        mailLink.href = `mailto:${LEADER_NOTIFY_EMAIL}?subject=${subject}&body=${body}`;
+        mailLink.click();
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Đăng ký & Gửi về Leader 🎀';
+      }
+
+      dismissAuthGate();
+      renderAll();
+      showToast(`Đã đăng ký ${nickname} & gửi thông tin về ${LEADER_NOTIFY_EMAIL}! 📨`, 'success');
+    }
+
+    function openGmailLoginModal() {
+      openAuthGate('login');
+    }
+
+    function closeGmailLoginModal() {
+      dismissAuthGate();
+    }
+
+    function logoutGmail() {
+      loggedInEmail = '';
+      localStorage.removeItem(SESSION_EMAIL_KEY);
+      authGateDismissed = false;
+      renderAll();
+      openAuthGate('login');
+      showToast('Đã đăng xuất Gmail!', 'info');
+    }
+
+    // ==================== 3. ĐIỀU HƯỚNG TAB & SIDEBAR ====================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        if (isActive) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm transition-all btn-bounce bg-chestnut text-white shadow-md shadow-amber-900/15';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm text-stone-600 hover:bg-amber-100/70 hover:text-chestnut-dark transition-all btn-bounce';
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        if (isActive) {
+          btn.className = 'mobile-nav-btn flex flex-col items-center py-1.5 px-3 rounded-2xl text-chestnut-dark bg-amber-100/80 font-extrabold text-[11px]';
+        } else {
+          btn.className = 'mobile-nav-btn flex flex-col items-center py-1.5 px-3 rounded-2xl text-stone-500 font-bold text-[11px]';
+        }
+      });
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateBadges() {
+      document.getElementById('nav-badge-series').textContent = appData.series.length;
+      document.getElementById('nav-badge-members').textContent = appData.members.length;
+      const pendingCount = appData.deadlines.filter(d => !d.done).length;
+      document.getElementById('nav-badge-deadlines').textContent = pendingCount;
+    }
+
+    // ==================== 4. RENDER TRANG CHỦ ====================
+    function renderHome() {
+      const options = { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' };
+      document.getElementById('today-date-badge').textContent = new Date().toLocaleDateString('vi-VN', options);
+
+      document.getElementById('stat-total-series').textContent = appData.series.length;
+      const totalChaps = appData.series.reduce((sum, s) => sum + (Number(s.currentChap) || 0), 0);
+      document.getElementById('stat-total-chapters').textContent = totalChaps;
+      document.getElementById('stat-total-members').textContent = appData.members.length;
+      const pendingDls = appData.deadlines.filter(d => !d.done);
+      document.getElementById('stat-pending-deadlines').textContent = pendingDls.length;
+
+      document.getElementById('team-notice-box').textContent = appData.notice;
+
+      const sortedMembers = [...appData.members].sort((a, b) => (b.completedCount || 0) - (a.completedCount || 0)).slice(0, 3);
+      const medals = ['🥇', '🥈', '🥉'];
+      const topContainer = document.getElementById('top-members-list');
+      if (sortedMembers.length === 0) {
+        topContainer.innerHTML = `<p class="text-xs text-stone-400 italic">Chưa có thành viên nào.</p>`;
+      } else {
+        topContainer.innerHTML = sortedMembers.map((m, idx) => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-amber-50/70 to-pink-50/70 border border-amber-100">
+            <div class="flex items-center gap-3">
+              <span class="text-lg">${medals[idx] || '🏅'}</span>
+              <span class="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-lg shadow-2xs">${m.emoji || '🌰'}</span>
+              <div>
+                <p class="font-extrabold text-sm text-chestnut-dark">${escapeHTML(m.nickname)}</p>
+                <p class="text-[11px] font-semibold text-stone-500">${escapeHTML(m.role)}</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-extrabold text-pink-700 shadow-2xs">
+              ${m.completedCount || 0} chap ✨
+            </span>
+          </div>
+        `).join('');
+      }
+
+      const urgentContainer = document.getElementById('home-urgent-deadlines');
+      const homeSearchVal = (document.getElementById('home-deadline-search')?.value || '').trim().toLowerCase();
+      let urgentList = [...pendingDls].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+      if (homeSearchVal) {
+        urgentList = urgentList.filter(dl => {
+          const member = appData.members.find(m => m.id === dl.memberId);
+          const series = appData.series.find(s => s.id === dl.seriesId);
+          const memText = member ? `${member.nickname} ${member.fbName} ${member.role}`.toLowerCase() : '';
+          const serText = series ? series.title.toLowerCase() : '';
+          return memText.includes(homeSearchVal) || serText.includes(homeSearchVal) || dl.chapter.toLowerCase().includes(homeSearchVal);
+        });
+      }
+
+      const displayUrgent = homeSearchVal ? urgentList : urgentList.slice(0, 5);
+      if (displayUrgent.length === 0) {
+        urgentContainer.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-8 px-4 rounded-2xl bg-emerald-50/50 border border-dashed border-emerald-200">
+            <span class="text-3xl mb-2">${homeSearchVal ? '🔍' : '🎉'}</span>
+            <p class="font-extrabold text-sm text-emerald-800">${homeSearchVal ? 'Không tìm thấy deadline khớp tên vừa gõ!' : 'Tuyệt vời! Không còn deadline tồn đọng!'}</p>
+            <p class="text-xs text-stone-500 mt-1">${homeSearchVal ? 'Thử gõ biệt danh khác hoặc bấm "Tất cả →" để xem thêm.' : 'Cả team có thể đi uống trà sữa ăn mừng rồi~'}</p>
+          </div>
+        `;
+      } else {
+        urgentContainer.innerHTML = displayUrgent.map(dl => renderDeadlineRow(dl, true)).join('');
+      }
+    }
+
+    function editTeamNotice() {
+      if (!isLeaderMode()) {
+        showToast('Chỉ Leader mới có quyền chỉnh sửa bảng tin!', 'warning');
+        return;
+      }
+      const box = document.getElementById('team-notice-box');
+      const current = appData.notice;
+      box.innerHTML = `
+        <textarea id="notice-editor" rows="4" class="w-full p-2.5 rounded-xl bg-white border border-amber-300 text-sm text-stone-800 focus:outline-none">${escapeHTML(current)}</textarea>
+        <div class="flex justify-end gap-2 mt-2">
+          <button onclick="renderHome()" class="px-3 py-1 rounded-xl bg-stone-200 text-xs font-bold">Hủy</button>
+          <button onclick="saveTeamNotice()" class="px-3 py-1 rounded-xl bg-chestnut text-white text-xs font-bold">Lưu bảng tin</button>
+        </div>
+      `;
+    }
+
+    function saveTeamNotice() {
+      if (!isLeaderMode()) return;
+      const val = document.getElementById('notice-editor').value.trim();
+      if (val) {
+        appData.notice = val;
+        saveData();
+        showToast('Đã cập nhật bảng tin nhóm! 📌', 'success');
+      }
+      renderHome();
+    }
+
+    // ==================== 5. RENDER KHO TRUYỆN ====================
+    function renderLibrary() {
+      const search = (document.getElementById('series-search')?.value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('series-status-filter')?.value || 'ALL';
+      const grid = document.getElementById('series-grid');
+      const leader = isLeaderMode();
+
+      const filtered = appData.series.filter(s => {
+        const matchText = s.title.toLowerCase().includes(search) ||
+                          (s.altTitle || '').toLowerCase().includes(search) ||
+                          (s.genre || '').toLowerCase().includes(search);
+        const matchStatus = statusFilter === 'ALL' || s.status === statusFilter;
+        return matchText && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-14 px-4 rounded-3xl bg-white/80 border-2 border-dashed border-amber-200">
+            <svg class="w-14 h-14 mx-auto mb-3 opacity-80"><use href="#icon-chestnut"/></svg>
+            <p class="font-display font-extrabold text-lg text-chestnut-dark">Kho truyện đang trống hoặc không tìm thấy!</p>
+            <p class="text-xs text-stone-500 mt-1">${leader ? 'Bấm nút "Nhập Truyện Mới" ở góc trên để thêm bộ đầu tiên nha.' : 'Hiện chưa có bộ truyện nào khớp tìm kiếm.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => {
+        const total = Number(s.totalChap) || 0;
+        const current = Number(s.currentChap) || 0;
+        const percent = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
+
+        let statusBadge = 'bg-emerald-100 text-emerald-800';
+        if (s.status === 'Hoàn thành') statusBadge = 'bg-pink-100 text-pink-800';
+        if (s.status === 'Tạm ngưng') statusBadge = 'bg-stone-200 text-stone-700';
+
+        const coverHTML = s.cover
+          ? `<img src="${escapeHTML(s.cover)}" alt="${escapeHTML(s.title)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-40 object-cover" />
+             <div style="display:none" class="w-full h-40 bg-gradient-to-br ${s.pastelBg || 'from-amber-100 to-pink-100'} flex flex-col items-center justify-center p-4 text-center">
+               <svg class="w-12 h-12 mb-1"><use href="#icon-chestnut"/></svg>
+               <span class="text-[11px] font-extrabold text-chestnut-dark/70">${escapeHTML(s.genre)}</span>
+             </div>`
+          : `<div class="w-full h-40 bg-gradient-to-br ${s.pastelBg || 'from-amber-100 via-orange-100 to-pink-100'} flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
+               <svg class="w-12 h-12 mb-1 chestnut-float"><use href="#icon-chestnut"/></svg>
+               <span class="text-[11px] font-extrabold text-chestnut-dark/80 px-2.5 py-0.5 rounded-full bg-white/70">${escapeHTML(s.genre)}</span>
+             </div>`;
+
+        return `
+          <article class="cute-card rounded-3xl bg-white/95 border border-amber-200/80 overflow-hidden shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="relative">
+                ${coverHTML}
+                <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-extrabold ${statusBadge} shadow-xs">
+                  ${escapeHTML(s.status)}
+                </span>
+                ${leader ? `
+                <div class="absolute top-3 right-3 flex gap-1.5">
+                  <button onclick="openSeriesModal('${s.id}')" class="w-8 h-8 rounded-full bg-white/90 hover:bg-white text-chestnut-dark shadow-xs flex items-center justify-center text-xs transition" title="Sửa truyện">✏️</button>
+                  <button onclick="deleteSeries('${s.id}')" class="w-8 h-8 rounded-full bg-white/90 hover:bg-rose-500 hover:text-white text-rose-500 shadow-xs flex items-center justify-center text-xs transition" title="Xóa truyện">🗑️</button>
+                </div>` : ''}
+              </div>
+
+              <div class="p-5 pb-3">
+                <h3 class="font-display font-extrabold text-lg text-chestnut-dark line-clamp-1" title="${escapeHTML(s.title)}">${escapeHTML(s.title)}</h3>
+                <p class="text-xs text-stone-400 font-semibold line-clamp-1 mt-0.5">${escapeHTML(s.altTitle || 'Chưa cập nhật tên gốc')}</p>
+
+                <!-- Bộ đếm số chương + Nút chỉnh tay nhanh -->
+                <div class="mt-4 p-3.5 rounded-2xl bg-cream-100 border border-amber-200/70">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-extrabold text-stone-600">Tiến độ chương:</span>
+                    <div class="flex items-center gap-1.5">
+                      ${leader ? `<button onclick="adjustSeriesChapter('${s.id}', -1)" class="w-6 h-6 rounded-lg bg-white hover:bg-rose-100 text-stone-600 font-extrabold text-xs border border-amber-200 transition" title="Giảm 1 chương">-</button>` : ''}
+                      <span class="px-2.5 py-0.5 rounded-xl bg-white font-extrabold text-sm text-chestnut-dark border border-amber-200" id="series-chap-badge-${s.id}">
+                        Chap ${current}${total > 0 ? ` / ${total}` : ''}
+                      </span>
+                      ${leader ? `<button onclick="adjustSeriesChapter('${s.id}', 1)" class="w-6 h-6 rounded-lg bg-white hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs border border-amber-200 transition" title="Tăng 1 chương">+</button>` : ''}
+                    </div>
+                  </div>
+                  ${total > 0 ? `
+                    <div class="w-full h-2 rounded-full bg-amber-200/60 overflow-hidden mt-2">
+                      <div class="h-full bg-gradient-to-r from-amber-500 to-pink-500 rounded-full transition-all duration-500" style="width: ${percent}%"></div>
+                    </div>
+                  ` : `<p class="text-[11px] text-amber-700/70 font-semibold mt-1">✨ Tự động +1 khi tick Done QC/Beta</p>`}
+                </div>
+              </div>
+            </div>
+
+            <!-- Các nút link nhanh -->
+            <div class="px-5 pb-5 pt-2 flex items-center gap-2">
+              ${s.rawUrl ? `<a href="${escapeHTML(s.rawUrl)}" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-chestnut-dark text-xs font-extrabold transition">🔗 Raw</a>` : ''}
+              ${s.driveUrl ? `<a href="${escapeHTML(s.driveUrl)}" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-extrabold transition">📁 Drive</a>` : ''}
+              ${s.releaseUrl ? `<a href="${escapeHTML(s.releaseUrl)}" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-800 text-xs font-extrabold transition">🌐 Đọc</a>` : ''}
+              ${(!s.rawUrl && !s.driveUrl && !s.releaseUrl) ? `<span class="text-[11px] text-stone-400 italic w-full text-center py-1.5">Chưa gắn link tài nguyên</span>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function adjustSeriesChapter(seriesId, delta) {
+      if (!isLeaderMode()) {
+        showToast('Chỉ Leader mới được chỉnh sửa trực tiếp số chương trong kho!', 'warning');
+        return;
+      }
+      const series = appData.series.find(s => s.id === seriesId);
+      if (!series) return;
+      series.currentChap = Math.max(0, (Number(series.currentChap) || 0) + delta);
+      saveData();
+      renderLibrary();
+      renderHome();
+      showToast(`Đã cập nhật "${series.title}" thành Chap ${series.currentChap}! 📚`, 'info');
+    }
+
+    function openSeriesModal(seriesId = null) {
+      if (!isLeaderMode()) {
+        showToast('Chỉ Leader mới được thêm hoặc sửa truyện trong kho!', 'warning');
+        return;
+      }
+      const modal = document.getElementById('series-modal');
+      const form = document.getElementById('series-form');
+      form.reset();
+      document.getElementById('series-id').value = '';
+
+      if (seriesId) {
+        const s = appData.series.find(item => item.id === seriesId);
+        if (s) {
+          document.getElementById('series-modal-title').innerHTML = '<span>✏️</span> Chỉnh Sửa Truyện';
+          document.getElementById('series-id').value = s.id;
+          document.getElementById('series-title').value = s.title;
+          document.getElementById('series-alt').value = s.altTitle || '';
+          document.getElementById('series-genre').value = s.genre || 'Manhwa';
+          document.getElementById('series-current').value = s.currentChap || 0;
+          document.getElementById('series-total').value = s.totalChap || 0;
+          document.getElementById('series-status').value = s.status || 'Đang tiến hành';
+          document.getElementById('series-cover').value = s.cover || '';
+          document.getElementById('series-raw').value = s.rawUrl || '';
+          document.getElementById('series-drive').value = s.driveUrl || '';
+          document.getElementById('series-release').value = s.releaseUrl || '';
+        }
+      } else {
+        document.getElementById('series-modal-title').innerHTML = '<span>📚</span> Nhập Truyện Mới Vào Kho';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeSeriesModal() {
+      document.getElementById('series-modal').classList.add('hidden');
+    }
+
+    function handleSaveSeries(e) {
+      e.preventDefault();
+      if (!isLeaderMode()) {
+        showToast('Chỉ Leader mới có quyền lưu thông tin truyện!', 'warning');
+        return;
+      }
+      const id = document.getElementById('series-id').value;
+      const pastelGradients = [
+        'from-amber-100 via-orange-100 to-rose-100',
+        'from-pink-100 via-purple-100 to-indigo-100',
+        'from-emerald-100 via-teal-100 to-cyan-100',
+        'from-yellow-100 via-amber-100 to-orange-100'
+      ];
+
+      const seriesObj = {
+        id: id || 's_' + Date.now(),
+        title: document.getElementById('series-title').value.trim(),
+        altTitle: document.getElementById('series-alt').value.trim(),
+        genre: document.getElementById('series-genre').value,
+        currentChap: parseInt(document.getElementById('series-current').value, 10) || 0,
+        totalChap: parseInt(document.getElementById('series-total').value, 10) || 0,
+        status: document.getElementById('series-status').value,
+        cover: document.getElementById('series-cover').value.trim(),
+        rawUrl: document.getElementById('series-raw').value.trim(),
+        driveUrl: document.getElementById('series-drive').value.trim(),
+        releaseUrl: document.getElementById('series-release').value.trim(),
+        pastelBg: pastelGradients[Math.floor(Math.random() * pastelGradients.length)]
+      };
+
+      if (id) {
+        const idx = appData.series.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          seriesObj.pastelBg = appData.series[idx].pastelBg || seriesObj.pastelBg;
+          appData.series[idx] = seriesObj;
+        }
+        showToast('Đã cập nhật thông tin truyện! ✨', 'success');
+      } else {
+        appData.series.unshift(seriesObj);
+        showToast(`Đã thêm "${seriesObj.title}" vào kho truyện! 📚`, 'success');
+      }
+
+      saveData();
+      closeSeriesModal();
+      renderAll();
+    }
+
+    function deleteSeries(seriesId) {
+      if (!isLeaderMode()) {
+        showToast('Chỉ Leader mới có quyền xóa truyện khỏi kho!', 'warning');
+        return;
+      }
+      const s = appData.series.find(item => item.id === seriesId);
+      if (!s) return;
+      showConfirmToast(`Xóa bộ "${s.title}" khỏi kho?`, () => {
+        appData.series = appData.series.filter(item => item.id !== seriesId);
+        appData.deadlines = appData.deadlines.filter(dl => dl.seriesId !== seriesId);
+        saveData();
+        renderAll();
+        showToast('Đã xóa truyện khỏi kho!', 'info');
+      });
+    }
+
+    // ==================== 6. RENDER THÀNH VIÊN ====================
+    function renderMembers() {
+      const search = (document.getElementById('member-search')?.value || '').toLowerCase().trim();
+      const roleFilter = document.getElementById('member-role-filter')?.value || 'ALL';
+      const tbody = document.getElementById('members-table-body');
+      const leader = isLeaderMode();
+
+      const filtered = appData.members.filter(m => {
+        const matchText = m.nickname.toLowerCase().includes(search) ||
+                          (m.fbName || '').toLowerCase().includes(search) ||
+                          (m.discord || '').toLowerCase().includes(search) ||
+                          (m.email || '').toLowerCase().includes(search) ||
+                          (m.assignedSeries || '').toLowerCase().includes(search);
+        const matchRole = roleFilter === 'ALL' || m.role === roleFilter;
+        return matchText && matchRole;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-12 text-center text-stone-400 font-semibold">
+              Không tìm thấy thành viên nào phù hợp 🧸
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(m => {
+        const roleColors = {
+          'Trans': 'bg-sky-100 text-sky-800',
+          'Edit / Typeset': 'bg-pink-100 text-pink-800',
+          'Clean / Redraw': 'bg-amber-100 text-amber-800',
+          'QC / Beta': 'bg-purple-100 text-purple-800',
+          'Leader': 'bg-rose-100 text-rose-800'
+        };
+        const statusColors = {
+          'Đang rảnh': 'bg-emerald-100 text-emerald-800',
+          'Đang ôm bom': 'bg-orange-100 text-orange-800',
+          'Nghỉ phép': 'bg-stone-200 text-stone-600'
+        };
+
+        return `
+          <tr class="hover:bg-amber-50/50 transition">
+            <td class="py-3.5 px-5">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-100 to-pink-100 flex items-center justify-center text-xl shadow-2xs flex-shrink-0">
+                  ${m.emoji || '🌰'}
+                </span>
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="font-extrabold text-chestnut-dark">${escapeHTML(m.nickname)}</p>
+                    ${(m.isLeader || m.role === 'Leader') ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">👑 Leader</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-stone-400 font-semibold">ID: ${m.id.slice(-4)}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="space-y-0.5">
+                ${m.fbUrl
+                  ? `<a href="${escapeHTML(m.fbUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-bold text-blue-600 hover:underline text-xs">
+                      <span>📘</span> ${escapeHTML(m.fbName)}
+                     </a>`
+                  : `<span class="font-semibold text-stone-700 text-xs block">📘 ${escapeHTML(m.fbName)}</span>`
+                }
+                ${m.discord ? `<p class="text-[11px] font-bold text-indigo-600">💬 ${escapeHTML(m.discord)}</p>` : ''}
+                ${m.email ? `<p class="text-[11px] font-semibold text-stone-500">📧 ${escapeHTML(m.email)}</p>` : ''}
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${roleColors[m.role] || 'bg-stone-100 text-stone-700'}">
+                ${escapeHTML(m.role)}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 max-w-[200px]">
+              <p class="text-xs font-semibold text-stone-600 line-clamp-2">${escapeHTML(m.assignedSeries || 'Chưa phân công')}</p>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="inline-block px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200/70 font-extrabold text-xs text-chestnut-dark">
+                ${m.completedCount || 0} chap
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${statusColors[m.status] || 'bg-stone-100'}">
+                ${escapeHTML(m.status)}
+              </span>
+            </td>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+              ${leader ? `
+                <button onclick="openMemberModal('${m.id}')" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-chestnut-dark text-xs font-bold transition mr-1" title="Sửa">✏️</button>
+                <button onclick="deleteMember('${m.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-500 hover:text-white text-rose-500 text-xs font-bold transition" title="Xóa">🗑️</button>
+              ` : `<span class="text-[11px] font-semibold text-stone-400 italic">Chỉ xem</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function syncLeaderCheckboxWithRole() {
+      const role = document.getElementById('member-role').value;
+      const leaderChk = document.getElementById('member-isLeader');
+      if (role === 'Leader') {
+        leaderChk.checked = true;
+      }
+    }
+
+    function openMemberModal(memberId = null) {
+      if (memberId && !isLeaderMode()) {
+        showToast('Chỉ Leader mới được chỉnh sửa thông tin thành viên có sẵn!', 'warning');
+        return;
+      }
+      const modal = document.getElementById('member-modal');
+      const form = document.getElementById('member-form');
+      form.reset();
+      document.getElementById('member-id').value = '';
+
+      const leaderChk = document.getElementById('member-isLeader');
+      const leaderRoleOption = document.querySelector('#member-role option[value="Leader"]');
+      const canGrantLeader = isLeaderMode();
+
+      leaderChk.checked = false;
+      leaderChk.disabled = !canGrantLeader;
+      if (leaderRoleOption) {
+        leaderRoleOption.disabled = !canGrantLeader;
+      }
+
+      if (memberId) {
+        const m = appData.members.find(item => item.id === memberId);
+        if (m) {
+          document.getElementById('member-modal-title').innerHTML = '<span>✏️</span> Sửa Thông Tin Thành Viên';
+          document.getElementById('member-id').value = m.id;
+          document.getElementById('member-emoji').value = m.emoji || '🌰';
+          document.getElementById('member-nickname').value = m.nickname;
+          document.getElementById('member-email').value = m.email || '';
+          document.getElementById('member-fbName').value = m.fbName;
+          document.getElementById('member-discord').value = m.discord || '';
+          document.getElementById('member-fbUrl').value = m.fbUrl || '';
+          document.getElementById('member-role').value = m.role;
+          document.getElementById('member-status').value = m.status;
+          document.getElementById('member-assignedSeries').value = m.assignedSeries || '';
+          leaderChk.checked = !!(m.isLeader || m.role === 'Leader');
+        }
+      } else {
+        document.getElementById('member-modal-title').innerHTML = '<span>🧸</span> Thêm Thành Viên Mới';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeMemberModal() {
+      document.getElementById('member-modal').classList.add('hidden');
+    }
+
+    function handleSaveMember(e) {
+      e.preventDefault();
+      const id = document.getElementById('member-id').value;
+      if (id && !isLeaderMode()) {
+        showToast('Chỉ Leader mới được chỉnh sửa thông tin thành viên!', 'warning');
+        return;
+      }
+      const existing = id ? appData.members.find(m => m.id === id) : null;
+      const canGrantLeader = isLeaderMode();
+      const roleVal = document.getElementById('member-role').value;
+      const isLeaderChecked = canGrantLeader
+        ? (document.getElementById('member-isLeader').checked || roleVal === 'Leader')
+        : false;
+      const safeRoleVal = (!canGrantLeader && roleVal === 'Leader') ? 'Trans' : roleVal;
+      const emailVal = document.getElementById('member-email').value.trim().toLowerCase();
+
+      const memberObj = {
+        id: id || 'm_' + Date.now(),
+        emoji: document.getElementById('member-emoji').value,
+        nickname: document.getElementById('member-nickname').value.trim(),
+        email: emailVal,
+        fbName: document.getElementById('member-fbName').value.trim(),
+        discord: document.getElementById('member-discord').value.trim(),
+        fbUrl: document.getElementById('member-fbUrl').value.trim(),
+        role: isLeaderChecked && safeRoleVal !== 'Leader' ? safeRoleVal : (isLeaderChecked ? 'Leader' : safeRoleVal),
+        isLeader: isLeaderChecked,
+        status: document.getElementById('member-status').value,
+        assignedSeries: document.getElementById('member-assignedSeries').value.trim(),
+        completedCount: existing ? (existing.completedCount || 0) : 0
+      };
+
+      if (id) {
+        const idx = appData.members.findIndex(m => m.id === id);
+        if (idx !== -1) appData.members[idx] = memberObj;
+        showToast(`Đã cập nhật hồ sơ của ${memberObj.nickname}! 🧸`, 'success');
+      } else {
+        appData.members.push(memberObj);
+        if (!loggedInEmail && memberObj.email) {
+          loggedInEmail = memberObj.email;
+          localStorage.setItem(SESSION_EMAIL_KEY, loggedInEmail);
+        }
+        showToast(`Chào mừng ${memberObj.nickname} gia nhập nhà Hạt Dẻ! 🎉`, 'success');
+      }
+
+      saveData();
+      closeMemberModal();
+      renderAll();
+    }
+
+    function deleteMember(memberId) {
+      if (!isLeaderMode()) {
+        showToast('Chỉ Leader mới có quyền xóa thành viên!', 'warning');
+        return;
+      }
+      const m = appData.members.find(item => item.id === memberId);
+      if (!m) return;
+      showConfirmToast(`Xóa thành viên "${m.nickname}" khỏi bảng?`, () => {
+        appData.members = appData.members.filter(item => item.id !== memberId);
+        saveData();
+        renderAll();
+        showToast('Đã xóa thành viên khỏi danh sách!', 'info');
+      });
+    }
+
+    // ==================== 7. RENDER & LOGIC DEADLINE (TỰ ĐỘNG +1 CHƯƠNG KHO) ====================
+    function populateDeadlineFormOptions() {
+      const seriesSelect = document.getElementById('dl-series');
+      const filterSeriesSelect = document.getElementById('dl-filter-series');
+      const dateInput = document.getElementById('dl-date');
+
+      if (!dateInput.value) {
+        dateInput.value = getRelativeDate(2);
+      }
+
+      const prevSeries = seriesSelect.value;
+      seriesSelect.innerHTML = appData.series.length
+        ? appData.series.map(s => `<option value="${s.id}">${escapeHTML(s.title)}</option>`).join('')
+        : `<option value="">-- Chưa có truyện trong kho --</option>`;
+      if (prevSeries && appData.series.some(s => s.id === prevSeries)) {
+        seriesSelect.value = prevSeries;
+      }
+
+      const prevFilter = filterSeriesSelect.value;
+      filterSeriesSelect.innerHTML = `<option value="ALL">📚 Tất cả bộ truyện</option>` +
+        appData.series.map(s => `<option value="${s.id}">${escapeHTML(s.title)}</option>`).join('');
+      if (prevFilter) filterSeriesSelect.value = prevFilter;
+
+      const hiddenMemberInput = document.getElementById('dl-member');
+      const searchMemberInput = document.getElementById('dl-member-search');
+      if (hiddenMemberInput && searchMemberInput) {
+        const currentSelected = appData.members.find(m => m.id === hiddenMemberInput.value);
+        if (!currentSelected && appData.members.length > 0) {
+          selectMemberForDeadline(appData.members[0].id, false);
+        } else if (!appData.members.length) {
+          hiddenMemberInput.value = '';
+          searchMemberInput.value = '';
+        }
+      }
+    }
+
+    function openMemberDropdown() {
+      const dropdown = document.getElementById('dl-member-dropdown');
+      const input = document.getElementById('dl-member-search');
+      if (!dropdown || !input) return;
+      renderMemberDropdownList('');
+      dropdown.classList.remove('hidden');
+    }
+
+    function filterMemberDropdown(query) {
+      const clearBtn = document.getElementById('dl-member-clear');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !query);
+      }
+      document.getElementById('dl-member').value = '';
+      renderMemberDropdownList(query);
+      document.getElementById('dl-member-dropdown').classList.remove('hidden');
+    }
+
+    function clearMemberSearchInput() {
+      const input = document.getElementById('dl-member-search');
+      const hidden = document.getElementById('dl-member');
+      const clearBtn = document.getElementById('dl-member-clear');
+      if (input) input.value = '';
+      if (hidden) hidden.value = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderMemberDropdownList('');
+      input?.focus();
+    }
+
+    function renderMemberDropdownList(query) {
+      const dropdown = document.getElementById('dl-member-dropdown');
+      if (!dropdown) return;
+      const q = (query || '').toLowerCase().trim();
+      const matched = appData.members.filter(m =>
+        m.nickname.toLowerCase().includes(q) ||
+        (m.fbName || '').toLowerCase().includes(q) ||
+        (m.role || '').toLowerCase().includes(q)
+      );
+
+      if (matched.length === 0) {
+        dropdown.innerHTML = `<div class="px-3 py-2.5 text-xs text-stone-400 font-semibold text-center">Không tìm thấy thành viên khớp "${escapeHTML(query)}" 🧸</div>`;
+        return;
+      }
+
+      dropdown.innerHTML = matched.map(m => `
+        <button type="button" onclick="selectMemberForDeadline('${m.id}')"
+          class="w-full text-left px-3 py-2 rounded-xl hover:bg-pink-50 flex items-center justify-between gap-2 transition">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-base">${m.emoji || '🌰'}</span>
+            <div class="truncate">
+              <p class="text-xs font-extrabold text-chestnut-dark truncate">${escapeHTML(m.nickname)}</p>
+              <p class="text-[10px] text-stone-400 font-semibold truncate">${escapeHTML(m.fbName || '')}</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-chestnut-dark shrink-0">${escapeHTML(m.role)}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectMemberForDeadline(memberId, hideDropdown = true) {
+      const m = appData.members.find(item => item.id === memberId);
+      if (!m) return;
+      const hiddenInput = document.getElementById('dl-member');
+      const searchInput = document.getElementById('dl-member-search');
+      const clearBtn = document.getElementById('dl-member-clear');
+      const dropdown = document.getElementById('dl-member-dropdown');
+
+      if (hiddenInput) hiddenInput.value = m.id;
+      if (searchInput) searchInput.value = `${m.emoji || '🌰'} ${m.nickname} (${m.role})`;
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      if (hideDropdown && dropdown) dropdown.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('dl-member-dropdown');
+      const searchInput = document.getElementById('dl-member-search');
+      const clearBtn = document.getElementById('dl-member-clear');
+      if (dropdown && !dropdown.contains(e.target) && e.target !== searchInput && e.target !== clearBtn) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    function setDeadlineFilter(filter) {
+      currentDeadlineFilter = filter;
+      document.querySelectorAll('.dl-filter-btn').forEach(btn => {
+        btn.className = 'dl-filter-btn px-4 py-2 rounded-2xl text-xs font-extrabold bg-white text-stone-600 border border-stone-200 transition';
+      });
+      const activeBtn = document.getElementById(`dl-filter-${filter}`);
+      if (activeBtn) {
+        activeBtn.className = 'dl-filter-btn px-4 py-2 rounded-2xl text-xs font-extrabold bg-chestnut text-white shadow-xs transition';
+      }
+      renderDeadlines();
+    }
+
+    function filterMyDeadlines() {
+      const input = document.getElementById('dl-quick-search');
+      const clearBtn = document.getElementById('dl-quick-clear');
+      const currentMem = getCurrentMember();
+
+      if (!currentMem) {
+        showToast('Gõ biệt danh của bạn vào ô tìm kiếm bên cạnh để lọc dl nhé!', 'info');
+        input?.focus();
+        return;
+      }
+
+      if (input.value.trim().toLowerCase() === currentMem.nickname.toLowerCase()) {
+        input.value = '';
+        clearBtn?.classList.add('hidden');
+      } else {
+        input.value = currentMem.nickname;
+        clearBtn?.classList.remove('hidden');
+      }
+      renderDeadlines();
+    }
+
+    function clearDeadlineQuickSearch() {
+      const input = document.getElementById('dl-quick-search');
+      const clearBtn = document.getElementById('dl-quick-clear');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderDeadlines();
+      input?.focus();
+    }
+
+    function renderDeadlines() {
+      populateDeadlineFormOptions();
+      const seriesFilter = document.getElementById('dl-filter-series')?.value || 'ALL';
+      const quickSearchInput = document.getElementById('dl-quick-search');
+      const quickClearBtn = document.getElementById('dl-quick-clear');
+      const quickQuery = (quickSearchInput?.value || '').trim().toLowerCase();
+      if (quickClearBtn) {
+        quickClearBtn.classList.toggle('hidden', !quickQuery);
+      }
+
+      const container = document.getElementById('deadlines-list');
+
+      let list = [...appData.deadlines];
+
+      if (currentDeadlineFilter === 'PENDING') list = list.filter(d => !d.done);
+      if (currentDeadlineFilter === 'QC') list = list.filter(d => !d.done && d.role === 'QC / Beta');
+      if (currentDeadlineFilter === 'DONE') list = list.filter(d => d.done);
+      if (seriesFilter !== 'ALL') list = list.filter(d => d.seriesId === seriesFilter);
+
+      if (quickQuery) {
+        list = list.filter(dl => {
+          const member = appData.members.find(m => m.id === dl.memberId);
+          const series = appData.series.find(s => s.id === dl.seriesId);
+          const memberMatch = member
+            ? `${member.nickname} ${member.fbName} ${member.role}`.toLowerCase().includes(quickQuery)
+            : false;
+          const seriesMatch = series ? series.title.toLowerCase().includes(quickQuery) : false;
+          const chapMatch = (dl.chapter || '').toLowerCase().includes(quickQuery);
+          return memberMatch || seriesMatch || chapMatch;
+        });
+      }
+
+      list.sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 rounded-3xl bg-white/80 border-2 border-dashed border-emerald-200">
+            <span class="text-4xl block mb-2">${quickQuery ? '🔍' : '🍵'}</span>
+            <p class="font-display font-extrabold text-base text-chestnut-dark">${quickQuery ? `Không có deadline nào khớp "${escapeHTML(quickSearchInput.value)}"` : 'Không có deadline nào trong mục này!'}</p>
+            <p class="text-xs text-stone-500 mt-1">${quickQuery ? 'Thử chuyển tab sang "Tất cả" hoặc xóa ô tìm kiếm để xem toàn bộ danh sách.' : 'Hãy thêm deadline mới ở khung phía trên để bắt đầu theo dõi nhé.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(dl => renderDeadlineRow(dl, false)).join('');
+    }
+
+    function renderDeadlineRow(dl, compact = false) {
+      const series = appData.series.find(s => s.id === dl.seriesId) || { title: 'Truyện đã xóa', currentChap: 0 };
+      const member = appData.members.find(m => m.id === dl.memberId) || { nickname: 'Ẩn danh', emoji: '🌰' };
+      const isQC = dl.role === 'QC / Beta';
+      const leader = isLeaderMode();
+
+      const today = new Date().toISOString().split('T')[0];
+      let dateBadge = `<span class="text-xs font-bold text-stone-500 bg-stone-100 px-2.5 py-1 rounded-xl">📅 ${formatVNDate(dl.dueDate)}</span>`;
+      if (!dl.done) {
+        if (dl.dueDate < today) {
+          dateBadge = `<span class="text-xs font-extrabold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-xl animate-pulse">🚨 Trễ hạn (${formatVNDate(dl.dueDate)})</span>`;
+        } else if (dl.dueDate === today) {
+          dateBadge = `<span class="text-xs font-extrabold text-amber-800 bg-amber-200/80 px-2.5 py-1 rounded-xl">🔥 Hôm nay (${formatVNDate(dl.dueDate)})</span>`;
+        }
+      }
+
+      const roleStyle = isQC
+        ? 'bg-purple-100 text-purple-800 border border-purple-200'
+        : 'bg-sky-100 text-sky-800';
+
+      return `
+        <div class="cute-card rounded-2xl p-4 border ${dl.done ? 'bg-emerald-50/40 border-emerald-200/70 opacity-80' : 'bg-white border-amber-200/80'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3.5">
+            <!-- Checkbox Done -->
+            <input type="checkbox" ${dl.done ? 'checked' : ''} onchange="toggleDeadlineDone('${dl.id}')" class="cute-checkbox mt-0.5 sm:mt-0" title="Tick hoàn thành" />
+
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-sm ${dl.done ? 'line-through text-stone-400' : 'text-chestnut-dark'}">
+                  ${escapeHTML(series.title)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-chestnut-dark font-extrabold text-xs">
+                  ${escapeHTML(dl.chapter)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${roleStyle}">
+                  ${escapeHTML(dl.role)} ${isQC && !dl.done ? '⚡+1 Kho' : ''}
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 text-xs text-stone-500 font-semibold">
+                <span class="inline-flex items-center gap-1 bg-pink-50 text-pink-900 px-2.5 py-0.5 rounded-lg font-bold">
+                  ${member.emoji || '🌰'} ${escapeHTML(member.nickname)}
+                </span>
+                ${dateBadge}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pl-9 sm:pl-0">
+            ${dl.done
+              ? `<span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold">✅ Đã xong</span>`
+              : `<button onclick="toggleDeadlineDone('${dl.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-xs transition btn-bounce">
+                  ✓ Done
+                </button>`
+            }
+            ${(!compact && leader) ? `
+              <button onclick="deleteDeadline('${dl.id}')" class="p-2 rounded-xl bg-stone-100 hover:bg-rose-100 text-stone-400 hover:text-rose-600 text-xs transition" title="Xóa deadline">
+                🗑️
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAddDeadline(e) {
+      e.preventDefault();
+      if (!isLeaderMode()) {
+        showToast('Chỉ Leader mới có quyền giao deadline mới!', 'warning');
+        return;
+      }
+      const seriesId = document.getElementById('dl-series').value;
+      const chapter = document.getElementById('dl-chapter').value.trim();
+      const memberId = document.getElementById('dl-member').value;
+      const role = document.getElementById('dl-role').value;
+      const dueDate = document.getElementById('dl-date').value;
+
+      if (!seriesId || !chapter) {
+        showToast('Vui lòng chọn bộ truyện và nhập tên chương!', 'error');
+        return;
+      }
+
+      if (!memberId) {
+        showToast('Vui lòng gõ và chọn đúng thành viên trong danh sách!', 'error');
+        document.getElementById('dl-member-search')?.focus();
+        openMemberDropdown();
+        return;
+      }
+
+      appData.deadlines.unshift({
+        id: 'dl_' + Date.now(),
+        seriesId,
+        chapter,
+        memberId,
+        role,
+        dueDate,
+        done: false
+      });
+
+      saveData();
+      document.getElementById('dl-chapter').value = '';
+      renderAll();
+      showToast(`Đã giao deadline ${chapter} (${role})! ⏰`, 'success');
+    }
+
+    function toggleDeadlineDone(deadlineId) {
+      const dl = appData.deadlines.find(item => item.id === deadlineId);
+      if (!dl) return;
+
+      const wasDone = dl.done;
+      dl.done = !wasDone;
+
+      const member = appData.members.find(m => m.id === dl.memberId);
+      if (member) {
+        member.completedCount = Math.max(0, (member.completedCount || 0) + (dl.done ? 1 : -1));
+      }
+
+      const series = appData.series.find(s => s.id === dl.seriesId);
+      if (dl.role === 'QC / Beta' && series) {
+        if (dl.done) {
+          series.currentChap = (Number(series.currentChap) || 0) + 1;
+          fireCuteConfetti();
+          showToast(`🎉 Done QC/Beta! Kho truyện "${series.title}" tự động nhảy lên Chap ${series.currentChap}!`, 'success');
+        } else {
+          series.currentChap = Math.max(0, (Number(series.currentChap) || 0) - 1);
+          showToast(`Đã bỏ tick QC/Beta. Kho truyện "${series.title}" lùi về Chap ${series.currentChap}.`, 'info');
+        }
+      } else {
+        if (dl.done) {
+          showToast(`✨ Tuyệt vời! Đã hoàn thành ${dl.chapter} (${dl.role})!`, 'success');
+        } else {
+          showToast(`Đã mở lại trạng thái đang chạy cho ${dl.chapter}.`, 'info');
+        }
+      }
+
+      saveData();
+      renderAll();
+    }
+
+    function deleteDeadline(deadlineId) {
+      if (!isLeaderMode()) {
+        showToast('Chỉ Leader mới có quyền xóa deadline!', 'warning');
+        return;
+      }
+      appData.deadlines = appData.deadlines.filter(item => item.id !== deadlineId);
+      saveData();
+      renderAll();
+      showToast('Đã xóa mục deadline!', 'info');
+    }
+
+    // ==================== 8. SAO LƯU & TIỆN ÍCH ====================
+    function openBackupModal() {
+      document.getElementById('backup-modal').classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backup-modal').classList.add('hidden');
+    }
+
+    function exportDataJSON() {
+      const dataStr = JSON.stringify(appData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hat-de-scanlation-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã tải xuống file sao lưu JSON! 💾', 'success');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.series) && Array.isArray(imported.members) && Array.isArray(imported.deadlines)) {
+            appData = imported;
+            saveData();
+            renderAll();
+            closeBackupModal();
+            showToast('Khôi phục dữ liệu thành công! 🎉', 'success');
+          } else {
+            showToast('File JSON không đúng định dạng của web!', 'error');
+          }
+        } catch (err) {
+          showToast('Lỗi đọc file JSON!', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      showConfirmToast('Khôi phục lại dữ liệu mẫu ban đầu?', () => {
+        appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        saveData();
+        renderAll();
+        closeBackupModal();
+        showToast('Đã khôi phục dữ liệu mẫu Hạt Dẻ! 🌰', 'info');
+      });
+    }
+
+    function fireCuteConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 65,
+          spread: 60,
+          origin: { y: 0.75 },
+          colors: ['#FF8FA3', '#FFD6E0', '#9C5A3C', '#52B788', '#FFF3BF']
+        });
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        error: 'bg-rose-600 text-white border-rose-400',
+        warning: 'bg-amber-600 text-white border-amber-300',
+        info: 'bg-chestnut-dark text-white border-amber-400'
+      };
+      toast.className = `pointer-events-auto max-w-sm px-4 py-3 rounded-2xl shadow-lg border text-xs font-extrabold flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<svg class="w-5 h-5 flex-shrink-0"><use href="#icon-chestnut"/></svg><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function showConfirmToast(message, onConfirm) {
+      const container = document.getElementById('toast-container');
+      const box = document.createElement('div');
+      box.className = 'pointer-events-auto max-w-sm p-4 rounded-2xl bg-white border-2 border-rose-300 shadow-xl text-xs space-y-2.5';
+      box.innerHTML = `
+        <p class="font-extrabold text-chestnut-dark flex items-center gap-2"><span>⚠️</span> ${escapeHTML(message)}</p>
+        <div class="flex justify-end gap-2">
+          <button class="cancel-btn px-3 py-1.5 rounded-xl bg-stone-100 text-stone-600 font-bold">Hủy</button>
+          <button class="ok-btn px-3 py-1.5 rounded-xl bg-rose-500 text-white font-bold">Đồng ý</button>
+        </div>
+      `;
+      container.appendChild(box);
+      box.querySelector('.cancel-btn').onclick = () => box.remove();
+      box.querySelector('.ok-btn').onclick = () => {
+        box.remove();
+        onConfirm();
+      };
+    }
+
+    function formatVNDate(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderAll() {
+      applyRolePermissions();
+      updateBadges();
+      renderHome();
+      renderLibrary();
+      renderMembers();
+      renderDeadlines();
+    }
+
+    // Khởi chạy ứng dụng
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      // Khi nhấp vào link lần đầu (chưa đăng nhập Gmail), tự động mở cổng Đăng nhập / Đăng ký
+      if (!getCurrentMember() && !authGateDismissed) {
+        openAuthGate('login');
+      }
+    });
+  </script>
+</body>
+</html>

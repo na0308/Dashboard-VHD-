@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -1114,12 +1114,21 @@
     }
 
     // ==================== 2. PHÂN QUYỀN LEADER / THÀNH VIÊN QUA GMAIL ====================
+    function isSuperAdminEmail(email) {
+      return (email || '').trim().toLowerCase() === LEADER_NOTIFY_EMAIL.toLowerCase();
+    }
+
     function getCurrentMember() {
       if (!loggedInEmail) return null;
-      return appData.members.find(m => (m.email || '').trim().toLowerCase() === loggedInEmail) || null;
+      const found = appData.members.find(m => (m.email || '').trim().toLowerCase() === loggedInEmail) || null;
+      if (found && isSuperAdminEmail(found.email)) {
+        found.isLeader = true;
+      }
+      return found;
     }
 
     function isLeaderMode() {
+      if (isSuperAdminEmail(loggedInEmail)) return true;
       const member = getCurrentMember();
       return !!(member && (member.isLeader || member.role === 'Leader'));
     }
@@ -1259,11 +1268,13 @@
       }
 
       const existing = appData.members.find(m => (m.email || '').trim().toLowerCase() === email);
+      const isAdminMail = isSuperAdminEmail(email);
       if (existing) {
         existing.fbName = fbName;
         existing.nickname = nickname;
         existing.discord = discord;
-        existing.role = existing.isLeader ? existing.role : role;
+        existing.role = isAdminMail ? 'Leader' : (existing.isLeader ? existing.role : role);
+        if (isAdminMail) existing.isLeader = true;
       } else {
         const emojis = ['🌰', '🐰', '🐱', '🦊', '🐻', '🍓', '🍑', '🌸'];
         const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
@@ -1275,8 +1286,8 @@
           fbName,
           discord,
           fbUrl: '',
-          role,
-          isLeader: false,
+          role: isAdminMail ? 'Leader' : role,
+          isLeader: isAdminMail,
           assignedSeries: '',
           completedCount: 0,
           status: 'Đang rảnh'

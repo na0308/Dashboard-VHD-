@@ -453,6 +453,7 @@
           </div>
           <select id="member-role-filter" onchange="renderMembers()" class="px-4 py-3 rounded-2xl bg-white/90 border border-pink-200/80 text-sm font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-pink-300">
             <option value="ALL">✨ Tất cả chức vụ</option>
+            <option value="Tải / Ghép Raw">📥 Tải / Ghép Raw</option>
             <option value="Trans">✍️ Trans (Dịch thuật)</option>
             <option value="Edit / Typeset">🎨 Edit / Typeset</option>
             <option value="Clean / Redraw">🖌️ Clean / Redraw</option>
@@ -546,6 +547,7 @@
             <div>
               <label class="block text-xs font-extrabold text-stone-600 mb-1">Khâu đảm nhận *</label>
               <select id="dl-role" required class="w-full px-3.5 py-2.5 rounded-2xl bg-purple-50/60 border border-purple-200 text-sm font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-purple-300">
+                <option value="Tải / Ghép Raw">📥 Tải / Ghép Raw</option>
                 <option value="Trans">✍️ Trans</option>
                 <option value="Clean / Redraw">🖌️ Clean / Redraw</option>
                 <option value="Edit / Typeset">🎨 Edit / Typeset</option>
@@ -560,7 +562,10 @@
             </div>
           </div>
 
-          <div class="flex justify-end pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-amber-100">
+            <button type="button" onclick="openRandomDeadlineModal()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-400 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white font-extrabold text-sm shadow-md shadow-amber-200 transition btn-bounce flex items-center gap-2">
+              <span>🎲</span> Bot Random Nhận Việc Thông Minh
+            </button>
             <button type="submit" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-sm shadow-md shadow-emerald-200 transition btn-bounce flex items-center gap-2">
               <span>🚀</span> Thêm Vào Danh Sách Deadline
             </button>
@@ -626,13 +631,22 @@
           <div>
             <label class="block text-xs font-extrabold text-stone-600 mb-1">Thể loại</label>
             <select id="series-genre" class="w-full px-3.5 py-2.5 rounded-2xl bg-pink-50/50 border border-pink-200 text-sm font-bold text-stone-700 focus:outline-none">
+              <option value="BG">💕 BG (Ngôn tình)</option>
+              <option value="Action">⚔️ Action (Hành động)</option>
+              <option value="Fantasy">✨ Fantasy / Cổ đại</option>
+              <option value="BL">💙 BL</option>
+              <option value="GL">💖 GL</option>
               <option value="Manhwa">🇰🇷 Manhwa</option>
               <option value="Manga">🇯🇵 Manga</option>
               <option value="Manhua">🇨🇳 Manhua</option>
-              <option value="Novel">📖 Novel</option>
             </select>
           </div>
         </div>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-rose-50/80 border border-rose-200 cursor-pointer select-none">
+          <input type="checkbox" id="series-is18Plus" class="w-4 h-4 accent-rose-600 rounded" />
+          <span class="text-xs font-extrabold text-rose-800">🔞 Truyện có yếu tố 18+ (Hiển thị nhãn 18+ trên bìa & lọc Bot Random)</span>
+        </label>
 
         <div class="grid grid-cols-3 gap-3">
           <div>
@@ -651,6 +665,11 @@
               <option value="Tạm ngưng">💤 Tạm ngưng</option>
             </select>
           </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-chestnut-dark mb-1">🎯 Số chap cần thực hiện (VD: 20-30)</label>
+          <input type="text" id="series-targetRange" placeholder="VD: 20-30 (Bot sẽ tự chia việc các chap trong khoảng này)" class="w-full px-4 py-2.5 rounded-2xl bg-amber-50/70 border border-amber-300 text-sm font-bold text-chestnut-dark focus:outline-none focus:ring-2 focus:ring-amber-400" />
         </div>
 
         <div>
@@ -718,36 +737,55 @@
         <div>
           <label class="block text-xs font-extrabold text-stone-600 mb-1">Gmail đăng nhập *</label>
           <input type="email" id="member-email" required placeholder="VD: hatdenho@gmail.com" class="w-full px-4 py-2.5 rounded-2xl bg-amber-50/70 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300" />
-          <p class="text-[11px] text-stone-400 mt-1">Dùng Gmail này để đăng nhập và nhận diện quyền hạn tự động.</p>
-        </div>
-
-        <div>
-          <label class="block text-xs font-extrabold text-stone-600 mb-1">Tên Facebook *</label>
-          <input type="text" id="member-fbName" required placeholder="VD: Nguyễn Thị Trà Sữa" class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pink-300" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-extrabold text-stone-600 mb-1">Tên Discord</label>
-            <input type="text" id="member-discord" placeholder="VD: hatdenho#1234" class="w-full px-3.5 py-2.5 rounded-2xl bg-indigo-50/50 border border-indigo-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold text-stone-600 mb-1">Link Facebook (tùy chọn)</label>
-            <input type="url" id="member-fbUrl" placeholder="https://facebook.com/..." class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" />
-          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-extrabold text-stone-600 mb-1">Chức vụ chính</label>
-            <select id="member-role" onchange="syncLeaderCheckboxWithRole()" class="w-full px-3.5 py-2.5 rounded-2xl bg-pink-50/40 border border-pink-200 text-sm font-bold text-stone-700 focus:outline-none">
-              <option value="Trans">✍️ Trans</option>
-              <option value="Edit / Typeset">🎨 Edit / Typeset</option>
-              <option value="Clean / Redraw">🖌️ Clean / Redraw</option>
-              <option value="QC / Beta">🔍 QC / Beta</option>
-              <option value="Leader">👑 Leader</option>
-            </select>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Tên Facebook *</label>
+            <input type="text" id="member-fbName" required placeholder="VD: Nguyễn Thị A" class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" />
           </div>
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Tên Discord</label>
+            <input type="text" id="member-discord" placeholder="VD: hatde#1234" class="w-full px-3.5 py-2.5 rounded-2xl bg-indigo-50/40 border border-indigo-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">Link Facebook cá nhân</label>
+          <input type="url" id="member-fbUrl" placeholder="https://facebook.com/..." class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1.5">Chức vụ đảm nhận * (Có thể tick nhiều ô)</label>
+          <div class="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-pink-50/40 border border-pink-200 text-xs font-bold text-stone-700">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" name="member-roles" value="Tải / Ghép Raw" class="w-4 h-4 accent-teal-600 rounded" />
+              <span>📥 Tải / Ghép Raw</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" name="member-roles" value="Trans" class="w-4 h-4 accent-sky-600 rounded" />
+              <span>✍️ Trans</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" name="member-roles" value="Clean / Redraw" class="w-4 h-4 accent-amber-600 rounded" />
+              <span>🖌️ Clean / Redraw</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" name="member-roles" value="Edit / Typeset" class="w-4 h-4 accent-pink-600 rounded" />
+              <span>🎨 Edit / Typeset</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" name="member-roles" value="QC / Beta" class="w-4 h-4 accent-purple-600 rounded" />
+              <span>🔍 QC / Beta</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" name="member-roles" value="Leader" onchange="syncLeaderCheckboxWithRole()" class="w-4 h-4 accent-rose-600 rounded" />
+              <span>👑 Leader</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-extrabold text-stone-600 mb-1">Trạng thái hoạt động</label>
             <select id="member-status" class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm font-bold text-stone-700 focus:outline-none">
@@ -756,97 +794,106 @@
               <option value="Nghỉ phép">💤 Nghỉ phép</option>
             </select>
           </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-extrabold text-stone-600 mb-1">Bộ truyện đang phụ trách</label>
-          <input type="text" id="member-assignedSeries" placeholder="VD: Công Tước Hạt Dẻ, Tiệm Bánh Mì..." class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-300" />
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">Bộ truyện phụ trách</label>
+            <input type="text" id="member-assignedSeries" placeholder="VD: Công Tước Hạt Dẻ..." class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-300" />
+          </div>
         </div>
 
         <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-amber-50/80 border border-amber-200/80 cursor-pointer select-none">
           <input type="checkbox" id="member-isLeader" class="w-4 h-4 accent-amber-600 rounded" />
-          <span class="text-xs font-extrabold text-chestnut-dark">👑 Cấp quyền Leader (Toàn quyền sửa Kho, Thành viên & Deadline)</span>
+          <span class="text-xs font-extrabold text-chestnut-dark">👑 Đánh dấu huy hiệu Leader</span>
         </label>
 
         <div class="flex justify-end gap-2.5 pt-3 border-t border-purple-100">
           <button type="button" onclick="closeMemberModal()" class="px-5 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold text-sm transition">Hủy</button>
-          <button type="submit" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-400 hover:from-purple-600 hover:to-indigo-500 text-white font-bold text-sm shadow-md shadow-purple-200 transition btn-bounce">Lưu thành viên 🧸</button>
+          <button type="submit" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 text-white font-bold text-sm shadow-md shadow-pink-200 transition btn-bounce">Lưu thành viên 🧸</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ==================== CỔNG CHÀO ĐĂNG NHẬP / ĐĂNG KÝ KHI VÀO LINK ==================== -->
-  <div id="auth-gate-modal" class="fixed inset-0 z-50 hidden bg-amber-950/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border-2 border-amber-200 shadow-2xl space-y-5 my-auto relative">
-      <!-- Nút đóng nhẹ nếu đã đăng nhập hoặc muốn xem trước -->
-      <button type="button" onclick="dismissAuthGate()" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-stone-100 hover:bg-rose-100 text-stone-500 hover:text-rose-600 font-bold text-xs" title="Đóng tạm">✕</button>
+  <div id="auth-gate-modal" class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border-2 border-amber-200 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto relative">
+      <button onclick="dismissAuthGate()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-100 hover:bg-rose-100 text-stone-500 hover:text-rose-600 font-bold text-xs flex items-center justify-center" title="Tạm bỏ qua">✕</button>
 
-      <!-- Header Hạt Dẻ -->
       <div class="text-center space-y-1.5 pt-1">
         <svg class="w-14 h-14 mx-auto chestnut-float"><use href="#icon-chestnut"/></svg>
         <h3 class="font-display font-extrabold text-2xl text-chestnut-dark">Chào mừng đến nhà Hạt Dẻ!</h3>
         <p class="text-xs text-stone-500 font-semibold">Vui lòng đăng nhập bằng Gmail hoặc đăng ký thành viên mới để tiếp tục 🌰</p>
       </div>
 
-      <!-- Chuyển tab Đăng nhập / Đăng ký -->
       <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-cream-100 border border-amber-200/80">
         <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-extrabold bg-chestnut text-white shadow-xs transition">
-          📧 Đăng nhập Gmail
+          🔑 Đăng nhập Gmail
         </button>
         <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-extrabold text-stone-600 hover:text-chestnut-dark transition">
           🎀 Đăng ký mới
         </button>
       </div>
 
-      <!-- FORM 1: ĐĂNG NHẬP BẰNG GMAIL -->
+      <!-- Form Đăng Nhập -->
       <form id="auth-login-form" onsubmit="handleGmailLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-extrabold text-stone-600 mb-1.5">Địa chỉ Gmail của bạn *</label>
           <input type="email" id="login-gmail-input" required placeholder="VD: nan378952@gmail.com" class="w-full px-4 py-3 rounded-2xl bg-cream-100 border-2 border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-chestnut/40" />
         </div>
-
         <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200/70 text-[11px] text-stone-600 leading-relaxed">
-          💡 Nhập đúng Gmail đã đăng ký trong bảng thành viên để tự động mở khóa quyền <b>Leader</b> hoặc <b>Thành viên</b> của bạn.
+          💡 Nhập đúng Gmail đã đăng ký trong bảng thành viên để tự động nhận diện biệt danh của bạn.
         </div>
-
-        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-chestnut to-amber-700 hover:from-chestnut-dark hover:to-amber-800 text-white font-extrabold text-sm shadow-md shadow-amber-900/15 transition btn-bounce">
+        <button type="submit" class="w-full py-3 rounded-2xl bg-chestnut hover:bg-chestnut-dark text-white font-extrabold text-sm shadow-md transition btn-bounce">
           Vào Nhà Hạt Dẻ 🌰
         </button>
       </form>
 
-      <!-- FORM 2: ĐĂNG KÝ THÀNH VIÊN MỚI & GỬI VỀ GMAIL LEADER -->
+      <!-- Form Đăng Ký Mới -->
       <form id="auth-register-form" onsubmit="handleMemberRegister(event)" class="hidden space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">1. Tên Facebook *</label>
+            <input type="text" id="reg-fbName" required placeholder="VD: Nguyễn Thị A" class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm font-bold text-stone-800 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-stone-600 mb-1">2. Biệt danh team *</label>
+            <input type="text" id="reg-nickname" required placeholder="VD: Bé Hạt Dẻ" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-100 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none" />
+          </div>
+        </div>
+
         <div>
-          <label class="block text-xs font-extrabold text-stone-600 mb-1">1. Tên Facebook của bạn *</label>
-          <input type="text" id="reg-fbName" required placeholder="VD: Nguyễn Thị Trà Sữa" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-100 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-pink-300" />
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">3. Tên Discord *</label>
+          <input type="text" id="reg-discord" required placeholder="VD: hatdenho#1234" class="w-full px-3.5 py-2.5 rounded-2xl bg-indigo-50/40 border border-indigo-200 text-sm font-bold text-stone-800 focus:outline-none" />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-extrabold text-stone-600 mb-1">2. Biệt danh *</label>
-            <input type="text" id="reg-nickname" required placeholder="VD: Bé Hạt Dẻ" class="w-full px-3.5 py-2.5 rounded-2xl bg-pink-50/60 border border-pink-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-pink-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold text-stone-600 mb-1">3. Tên Discord *</label>
-            <input type="text" id="reg-discord" required placeholder="VD: hatdenho#1234" class="w-full px-3.5 py-2.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1.5">4. Chức vụ đăng ký * (Có thể tick nhiều ô)</label>
+          <div class="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-pink-50/40 border border-pink-200 text-xs font-bold text-stone-700">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" name="reg-roles" value="Tải / Ghép Raw" class="w-4 h-4 accent-teal-600 rounded" />
+              <span>📥 Tải / Ghép Raw</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" name="reg-roles" value="Trans" class="w-4 h-4 accent-sky-600 rounded" />
+              <span>✍️ Trans</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" name="reg-roles" value="Clean / Redraw" class="w-4 h-4 accent-amber-600 rounded" />
+              <span>🖌️ Clean / Redraw</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" name="reg-roles" value="Edit / Typeset" class="w-4 h-4 accent-pink-600 rounded" />
+              <span>🎨 Edit / Typeset</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" name="reg-roles" value="QC / Beta" class="w-4 h-4 accent-purple-600 rounded" />
+              <span>🔍 QC / Beta</span>
+            </label>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-extrabold text-stone-600 mb-1">4. Chức vụ đăng ký *</label>
-            <select id="reg-role" required class="w-full px-3.5 py-2.5 rounded-2xl bg-purple-50/60 border border-purple-200 text-sm font-bold text-stone-700 focus:outline-none">
-              <option value="Trans">✍️ Trans</option>
-              <option value="Edit / Typeset">🎨 Edit / Typeset</option>
-              <option value="Clean / Redraw">🖌️ Clean / Redraw</option>
-              <option value="QC / Beta">🔍 QC / Beta</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold text-stone-600 mb-1">5. Gmail của bạn *</label>
-            <input type="email" id="reg-email" required placeholder="ban@gmail.com" class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-300" />
-          </div>
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">5. Gmail của bạn *</label>
+          <input type="email" id="reg-email" required placeholder="ban@gmail.com" class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-300" />
         </div>
 
         <div class="p-3 rounded-2xl bg-pink-50/80 border border-pink-200/80 text-[11px] text-stone-600 leading-relaxed">
@@ -908,6 +955,145 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL XEM CHI TIẾT ĐANG LÀM / ĐÃ XONG CỦA BỘ TRUYỆN ==================== -->
+  <div id="series-progress-modal" class="fixed inset-0 z-50 hidden bg-stone-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 border-2 border-amber-200 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between border-b border-amber-100 pb-3 gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <img id="spm-cover-img" src="" alt="Bìa truyện" class="w-14 h-20 object-cover rounded-2xl border border-amber-200 shadow-xs shrink-0 hidden" />
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span id="spm-genre-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800">💕 BG</span>
+              <span id="spm-18-badge" class="hidden text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-600 text-white">🔞 18+</span>
+              <span id="spm-target-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-chestnut-dark">🎯 Tiến độ: 11-20</span>
+            </div>
+            <h3 id="spm-series-title" class="font-display font-extrabold text-xl text-chestnut-dark truncate">Chi tiết tiến độ truyện</h3>
+          </div>
+        </div>
+        <button onclick="closeSeriesProgressModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-rose-100 text-stone-600 hover:text-rose-600 font-bold shrink-0">✕</button>
+      </div>
+
+      <!-- Thống kê số chap đã hoàn thành từng khâu (Tự nhảy khi mem tick Done) -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="spm-stage-stats">
+        <!-- Render bằng JS -->
+      </div>
+
+      <!-- Chuyển tab Đang làm / Đã xong -->
+      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-cream-100 border border-amber-200/80">
+        <button type="button" id="spm-tab-doing" onclick="switchSeriesProgressTab('doing')" class="py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-xs transition">
+          ⏳ Đang làm (<span id="spm-count-doing">0</span>)
+        </button>
+        <button type="button" id="spm-tab-done" onclick="switchSeriesProgressTab('done')" class="py-2 rounded-xl text-xs font-extrabold text-stone-600 hover:text-emerald-800 transition">
+          ✅ Đã xong (<span id="spm-count-done">0</span>)
+        </button>
+      </div>
+
+      <div id="spm-list-container" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+        <!-- Render bằng JS -->
+      </div>
+
+      <div class="pt-2 border-t border-amber-100 flex justify-between items-center">
+        <button type="button" onclick="openRandomFromSeriesModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold shadow-xs btn-bounce">
+          🎲 Random nhận chap bộ này
+        </button>
+        <button type="button" onclick="closeSeriesProgressModal()" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL BOT RANDOM NHẬN DEADLINE THÔNG MINH ==================== -->
+  <div id="random-dl-modal" class="fixed inset-0 z-50 hidden bg-stone-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 border-2 border-pink-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-3">
+        <h3 class="font-display font-extrabold text-xl text-chestnut-dark flex items-center gap-2">
+          <span>🤖</span> Bot Random Nhận Việc Thông Minh
+        </h3>
+        <button onclick="closeRandomDeadlineModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-rose-100 text-stone-600 font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-stone-600 leading-relaxed bg-amber-50/80 p-3 rounded-2xl border border-amber-200/70">
+        ✨ Bot sẽ kiểm tra trực tiếp tiến độ các chap đã có trong từng bộ để bốc đúng số lượng chap phù hợp nhất cho bạn!
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">1. Thành viên nhận việc *</label>
+          <select id="rnd-member" onchange="onRandomMemberChange()" class="w-full px-3.5 py-2.5 rounded-2xl bg-pink-50/60 border border-pink-200 text-xs font-extrabold text-stone-800 focus:outline-none">
+            <!-- Render JS -->
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">2. Khâu muốn random *</label>
+          <select id="rnd-role" onchange="spinRandomDeadline(false)" class="w-full px-3.5 py-2.5 rounded-2xl bg-purple-50/60 border border-purple-200 text-xs font-extrabold text-stone-800 focus:outline-none">
+            <option value="AUTO">✨ Tự động theo chức vụ của mem</option>
+            <option value="Tải / Ghép Raw">📥 Tải / Ghép Raw</option>
+            <option value="Trans">✍️ Trans</option>
+            <option value="Clean / Redraw">🖌️ Clean / Redraw</option>
+            <option value="Edit / Typeset">🎨 Edit / Typeset</option>
+            <option value="QC / Beta">🔍 QC / Beta</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">3. Muốn nhận bao nhiêu? *</label>
+          <select id="rnd-count" onchange="spinRandomDeadline(false)" class="w-full px-3.5 py-2.5 rounded-2xl bg-amber-50/80 border border-amber-300 text-xs font-extrabold text-chestnut-dark focus:outline-none">
+            <option value="1">1 chap</option>
+            <option value="2">2 chap</option>
+            <option value="3">3 chap</option>
+            <option value="4">4 chap</option>
+            <option value="5">5 chap</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">4. Thể loại muốn làm *</label>
+          <select id="rnd-genre" onchange="spinRandomDeadline(false)" class="w-full px-3.5 py-2.5 rounded-2xl bg-sky-50/70 border border-sky-200 text-xs font-extrabold text-stone-800 focus:outline-none">
+            <option value="ALL">🌈 Tất cả thể loại</option>
+            <option value="BG">💕 BG (Ngôn tình)</option>
+            <option value="Action">⚔️ Action (Hành động)</option>
+            <option value="Fantasy">✨ Fantasy / Cổ đại</option>
+            <option value="BL">💙 BL</option>
+            <option value="GL">💖 GL</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-stone-600 mb-1">5. Bộ truyện cụ thể</label>
+          <select id="rnd-series" onchange="spinRandomDeadline(false)" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-100 border border-amber-200 text-xs font-bold text-stone-700 focus:outline-none">
+            <option value="ALL">📚 Tất cả bộ phù hợp</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-rose-50/80 border border-rose-200 cursor-pointer select-none flex-1">
+          <input type="checkbox" id="rnd-allow18" onchange="spinRandomDeadline(false)" class="w-4 h-4 accent-rose-600 rounded" />
+          <span class="text-xs font-extrabold text-rose-800">🔞 Có thể nhận làm truyện yếu tố 18+</span>
+        </label>
+        <div class="sm:w-44">
+          <input type="date" id="rnd-dueDate" class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs font-bold text-stone-700 focus:outline-none" title="Hạn chót dự kiến" />
+        </div>
+      </div>
+
+      <!-- Khung kết quả Bot đề xuất -->
+      <div id="rnd-result-box" class="p-4 rounded-2xl bg-gradient-to-br from-amber-50 via-pink-50 to-purple-50 border-2 border-amber-200 space-y-2.5">
+        <!-- Render bằng JS -->
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-pink-100">
+        <button type="button" onclick="spinRandomDeadline(true)" class="px-4 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-chestnut-dark font-extrabold text-xs transition btn-bounce flex items-center gap-1.5">
+          <span>🔄</span> Đổi bộ gợi ý khác
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeRandomDeadlineModal()" class="px-4 py-2.5 rounded-2xl bg-stone-100 text-stone-600 font-bold text-xs">Đóng</button>
+          <button type="button" id="rnd-accept-btn" onclick="acceptRandomDeadline()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-extrabold text-xs shadow-md transition btn-bounce">
+            ✅ Nhận Các Deadline Này!
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== TOAST THÔNG BÁO CUTE ==================== -->
   <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -933,11 +1119,13 @@
           id: 's1',
           title: 'Công Tước Hạt Dẻ Đừng Khóc Nhè',
           altTitle: '도토리 공작님 울지 마세요',
-          genre: 'Manhwa',
+          genre: 'BG',
+          is18Plus: false,
           status: 'Đang tiến hành',
           currentChap: 24,
           totalChap: 60,
-          cover: '',
+          targetRange: '24-30',
+          cover: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80',
           pastelBg: 'from-amber-100 via-orange-100 to-rose-100',
           rawUrl: 'https://google.com',
           driveUrl: 'https://drive.google.com',
@@ -945,13 +1133,15 @@
         },
         {
           id: 's2',
-          title: 'Tiệm Bánh Mì Nhỏ Của Phù Thủy Tập Sự',
-          altTitle: '見習い魔女の小さなパン屋さん',
-          genre: 'Manga',
+          title: 'Thợ Săn Bóng Đêm Tái Sinh',
+          altTitle: '그림자 사냥꾼의 귀환',
+          genre: 'Action',
+          is18Plus: false,
           status: 'Đang tiến hành',
           currentChap: 15,
           totalChap: 32,
-          cover: '',
+          targetRange: '11-20',
+          cover: 'https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=600&q=80',
           pastelBg: 'from-pink-100 via-purple-100 to-indigo-100',
           rawUrl: 'https://google.com',
           driveUrl: 'https://drive.google.com',
@@ -959,13 +1149,15 @@
         },
         {
           id: 's3',
-          title: 'Sau Khi Xuyên Thành Tiểu Thư Trà Sữa',
-          altTitle: '穿成奶茶千金后我爆红了',
-          genre: 'Manhua',
+          title: 'Bí Mật Đêm Muộn Của Ngài Bá Tước',
+          altTitle: '백작님의 은밀한 밤',
+          genre: 'BG',
+          is18Plus: true,
           status: 'Đang tiến hành',
           currentChap: 42,
-          totalChap: 0,
-          cover: '',
+          totalChap: 50,
+          targetRange: '41-50',
+          cover: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
           pastelBg: 'from-emerald-100 via-teal-100 to-cyan-100',
           rawUrl: '',
           driveUrl: 'https://drive.google.com',
@@ -982,6 +1174,7 @@
           discord: 'mehatde#0001',
           fbUrl: 'https://facebook.com',
           role: 'Leader',
+          roles: ['Leader', 'QC / Beta'],
           isLeader: true,
           assignedSeries: 'Công Tước Hạt Dẻ, Tiệm Bánh Mì',
           completedCount: 48,
@@ -996,6 +1189,7 @@
           discord: 'thobong.trans',
           fbUrl: 'https://facebook.com',
           role: 'Trans',
+          roles: ['Trans', 'Tải / Ghép Raw'],
           isLeader: false,
           assignedSeries: 'Công Tước Hạt Dẻ Đừng Khóc Nhè',
           completedCount: 35,
@@ -1010,6 +1204,7 @@
           discord: 'meomuop#2025',
           fbUrl: 'https://facebook.com',
           role: 'Edit / Typeset',
+          roles: ['Edit / Typeset', 'Clean / Redraw'],
           isLeader: false,
           assignedSeries: 'Tiệm Bánh Mì Nhỏ, Tiểu Thư Trà Sữa',
           completedCount: 41,
@@ -1024,6 +1219,7 @@
           discord: 'dautay.qc',
           fbUrl: 'https://facebook.com',
           role: 'QC / Beta',
+          roles: ['QC / Beta'],
           isLeader: true,
           assignedSeries: 'Tất cả các bộ',
           completedCount: 52,
@@ -1038,6 +1234,7 @@
           discord: 'caonho_art',
           fbUrl: 'https://facebook.com',
           role: 'Clean / Redraw',
+          roles: ['Clean / Redraw', 'Tải / Ghép Raw'],
           isLeader: false,
           assignedSeries: 'Tiểu Thư Phản Diện',
           completedCount: 29,
@@ -1104,6 +1301,15 @@
     let loggedInEmail = (localStorage.getItem(SESSION_EMAIL_KEY) || '').trim().toLowerCase();
     let authGateDismissed = false;
 
+    function getMemberRoles(m) {
+      if (!m) return [];
+      if (Array.isArray(m.roles) && m.roles.length > 0) return m.roles;
+      if (typeof m.role === 'string' && m.role.trim()) {
+        return m.role.split(',').map(r => r.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
     function loadData() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -1111,8 +1317,10 @@
           const parsed = JSON.parse(saved);
           if (parsed && Array.isArray(parsed.series) && Array.isArray(parsed.members) && Array.isArray(parsed.deadlines)) {
             parsed.members.forEach(m => {
+              m.roles = getMemberRoles(m);
+              m.role = m.roles.join(', ');
               if (typeof m.isLeader !== 'boolean') {
-                m.isLeader = m.role === 'Leader';
+                m.isLeader = m.roles.includes('Leader');
               }
               if (typeof m.email !== 'string') {
                 m.email = '';
@@ -1149,7 +1357,9 @@
         deadlines: Array.isArray(parsed.deadlines) ? parsed.deadlines : []
       };
       normalized.members.forEach(m => {
-        if (typeof m.isLeader !== 'boolean') m.isLeader = m.role === 'Leader';
+        m.roles = getMemberRoles(m);
+        m.role = m.roles.join(', ');
+        if (typeof m.isLeader !== 'boolean') m.isLeader = m.roles.includes('Leader');
         if (typeof m.email !== 'string') m.email = '';
         if (typeof m.discord !== 'string') m.discord = '';
       });
@@ -1382,10 +1592,16 @@
       const fbName = document.getElementById('reg-fbName').value.trim();
       const nickname = document.getElementById('reg-nickname').value.trim();
       const discord = document.getElementById('reg-discord').value.trim();
-      const role = document.getElementById('reg-role').value;
+      const checkedRoles = Array.from(document.querySelectorAll('input[name="reg-roles"]:checked')).map(cb => cb.value);
       const email = document.getElementById('reg-email').value.trim().toLowerCase();
 
       if (!fbName || !nickname || !discord || !email) return;
+      if (checkedRoles.length === 0) {
+        showToast('Vui lòng tick ít nhất 1 chức vụ đăng ký nhé! 🎀', 'warning');
+        return;
+      }
+
+      const roleText = checkedRoles.join(', ');
 
       const submitBtn = document.getElementById('reg-submit-btn');
       if (submitBtn) {
@@ -1399,11 +1615,18 @@
         existing.fbName = fbName;
         existing.nickname = nickname;
         existing.discord = discord;
-        existing.role = isAdminMail ? 'Leader' : (existing.isLeader ? existing.role : role);
+        const mergedRoles = isAdminMail && !checkedRoles.includes('Leader')
+          ? ['Leader', ...checkedRoles]
+          : checkedRoles;
+        existing.roles = mergedRoles;
+        existing.role = mergedRoles.join(', ');
         if (isAdminMail) existing.isLeader = true;
       } else {
         const emojis = ['🌰', '🐰', '🐱', '🦊', '🐻', '🍓', '🍑', '🌸'];
         const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+        const finalRoles = isAdminMail && !checkedRoles.includes('Leader')
+          ? ['Leader', ...checkedRoles]
+          : checkedRoles;
         appData.members.push({
           id: 'm_' + Date.now(),
           nickname,
@@ -1412,7 +1635,8 @@
           fbName,
           discord,
           fbUrl: '',
-          role: isAdminMail ? 'Leader' : role,
+          role: finalRoles.join(', '),
+          roles: finalRoles,
           isLeader: isAdminMail,
           assignedSeries: '',
           completedCount: 0,
@@ -1438,7 +1662,7 @@
             'Tên Facebook': fbName,
             'Biệt danh': nickname,
             'Tên Discord': discord,
-            'Chức vụ đăng ký': role,
+            'Chức vụ đăng ký': roleText,
             'Gmail thành viên': email,
             'Thời gian đăng ký': new Date().toLocaleString('vi-VN')
           })
@@ -1457,7 +1681,7 @@
           `• Tên Facebook: ${fbName}\n` +
           `• Biệt danh: ${nickname}\n` +
           `• Tên Discord: ${discord}\n` +
-          `• Chức vụ: ${role}\n` +
+          `• Chức vụ: ${roleText}\n` +
           `• Gmail: ${email}\n`
         );
         const mailLink = document.createElement('a');
@@ -1620,6 +1844,30 @@
     }
 
     // ==================== 5. RENDER KHO TRUYỆN ====================
+    function getSeriesRangeBounds(s) {
+      const raw = (s.targetRange || '').trim();
+      const match = raw.match(/(\d+)\s*[-–~tođến]+\s*(\d+)/i);
+      if (match) {
+        const start = parseInt(match[1], 10);
+        const end = parseInt(match[2], 10);
+        if (!isNaN(start) && !isNaN(end) && end >= start) {
+          return { start, end };
+        }
+      }
+      return null;
+    }
+
+    function clampChapToSeriesRange(series, value) {
+      const bounds = getSeriesRangeBounds(series);
+      let num = Number(value) || 0;
+      if (bounds) {
+        num = Math.max(bounds.start, Math.min(bounds.end, num));
+      } else {
+        num = Math.max(0, num);
+      }
+      return num;
+    }
+
     function renderLibrary() {
       const search = (document.getElementById('series-search')?.value || '').toLowerCase().trim();
       const statusFilter = document.getElementById('series-status-filter')?.value || 'ALL';
@@ -1646,67 +1894,88 @@
       }
 
       grid.innerHTML = filtered.map(s => {
+        const bounds = getSeriesRangeBounds(s);
+        const current = clampChapToSeriesRange(s, s.currentChap);
         const total = Number(s.totalChap) || 0;
-        const current = Number(s.currentChap) || 0;
-        const percent = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
+
+        let percent = 0;
+        let progressText = `Chap ${current}${total > 0 ? ` / ${total}` : ''}`;
+        if (bounds) {
+          const span = Math.max(1, bounds.end - bounds.start + 1);
+          const doneInRange = Math.max(0, current - bounds.start + 1);
+          percent = Math.min(100, Math.max(0, Math.round((doneInRange / span) * 100)));
+          progressText = `Chap ${current} (${bounds.start}-${bounds.end})`;
+        } else if (total > 0) {
+          percent = Math.min(100, Math.round((current / total) * 100));
+        }
 
         let statusBadge = 'bg-emerald-100 text-emerald-800';
         if (s.status === 'Hoàn thành') statusBadge = 'bg-pink-100 text-pink-800';
         if (s.status === 'Tạm ngưng') statusBadge = 'bg-stone-200 text-stone-700';
 
+        const genreTag = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/90 text-chestnut-dark shadow-2xs">${escapeHTML(s.genre || 'BG')}</span>`;
+        const r18Tag = s.is18Plus ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white shadow-xs">🔞 18+</span>` : '';
+
         const coverHTML = s.cover
-          ? `<img src="${escapeHTML(s.cover)}" alt="${escapeHTML(s.title)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-40 object-cover" />
-             <div style="display:none" class="w-full h-40 bg-gradient-to-br ${s.pastelBg || 'from-amber-100 to-pink-100'} flex flex-col items-center justify-center p-4 text-center">
+          ? `<img src="${escapeHTML(s.cover)}" alt="${escapeHTML(s.title)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
+             <div style="display:none" class="w-full h-48 bg-gradient-to-br ${s.pastelBg || 'from-amber-100 to-pink-100'} flex flex-col items-center justify-center p-4 text-center">
                <svg class="w-12 h-12 mb-1"><use href="#icon-chestnut"/></svg>
                <span class="text-[11px] font-extrabold text-chestnut-dark/70">${escapeHTML(s.genre)}</span>
              </div>`
-          : `<div class="w-full h-40 bg-gradient-to-br ${s.pastelBg || 'from-amber-100 via-orange-100 to-pink-100'} flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
+          : `<div class="w-full h-48 bg-gradient-to-br ${s.pastelBg || 'from-amber-100 via-orange-100 to-pink-100'} flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
                <svg class="w-12 h-12 mb-1 chestnut-float"><use href="#icon-chestnut"/></svg>
-               <span class="text-[11px] font-extrabold text-chestnut-dark/80 px-2.5 py-0.5 rounded-full bg-white/70">${escapeHTML(s.genre)}</span>
+               <span class="text-[11px] font-extrabold text-chestnut-dark/80 px-2.5 py-0.5 rounded-full bg-white/70">Chưa gắn ảnh bìa</span>
              </div>`;
 
         return `
-          <article class="cute-card rounded-3xl bg-white/95 border border-amber-200/80 overflow-hidden shadow-xs flex flex-col justify-between">
+          <article onclick="openSeriesProgressModal('${s.id}', 'doing')" class="group cursor-pointer cute-card rounded-3xl bg-white/95 border border-amber-200/80 overflow-hidden shadow-xs flex flex-col justify-between" title="Bấm vào để xem chi tiết Đang làm, Đã xong & số chap từng khâu">
             <div>
-              <div class="relative">
+              <div class="relative overflow-hidden">
                 ${coverHTML}
-                <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-extrabold ${statusBadge} shadow-xs">
-                  ${escapeHTML(s.status)}
-                </span>
+                <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${statusBadge} shadow-xs">
+                    ${escapeHTML(s.status)}
+                  </span>
+                  ${genreTag}
+                  ${r18Tag}
+                </div>
                 ${leader ? `
-                <div class="absolute top-3 right-3 flex gap-1.5">
-                  <button onclick="openSeriesModal('${s.id}')" class="w-8 h-8 rounded-full bg-white/90 hover:bg-white text-chestnut-dark shadow-xs flex items-center justify-center text-xs transition" title="Sửa truyện">✏️</button>
-                  <button onclick="deleteSeries('${s.id}')" class="w-8 h-8 rounded-full bg-white/90 hover:bg-rose-500 hover:text-white text-rose-500 shadow-xs flex items-center justify-center text-xs transition" title="Xóa truyện">🗑️</button>
+                <div class="absolute top-3 right-3 flex gap-1.5" onclick="event.stopPropagation()">
+                  <button onclick="openSeriesModal('${s.id}')" class="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-chestnut-dark shadow-xs flex items-center justify-center text-xs transition" title="Sửa truyện">✏️</button>
+                  <button onclick="deleteSeries('${s.id}')" class="w-8 h-8 rounded-full bg-white/95 hover:bg-rose-500 hover:text-white text-rose-500 shadow-xs flex items-center justify-center text-xs transition" title="Xóa truyện">🗑️</button>
                 </div>` : ''}
+                <div class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-xl bg-black/60 backdrop-blur-xs text-white text-[10px] font-extrabold opacity-90 group-hover:bg-chestnut transition">
+                  👆 Bấm xem chi tiết
+                </div>
               </div>
 
               <div class="p-5 pb-3">
-                <h3 class="font-display font-extrabold text-lg text-chestnut-dark line-clamp-1" title="${escapeHTML(s.title)}">${escapeHTML(s.title)}</h3>
+                <h3 class="font-display font-extrabold text-lg text-chestnut-dark line-clamp-1 group-hover:text-amber-700 transition" title="${escapeHTML(s.title)}">${escapeHTML(s.title)}</h3>
                 <p class="text-xs text-stone-400 font-semibold line-clamp-1 mt-0.5">${escapeHTML(s.altTitle || 'Chưa cập nhật tên gốc')}</p>
 
-                <!-- Bộ đếm số chương + Nút chỉnh tay nhanh -->
-                <div class="mt-4 p-3.5 rounded-2xl bg-cream-100 border border-amber-200/70">
-                  <div class="flex items-center justify-between mb-1.5">
+                <!-- Bộ đếm số chương dao động theo khoảng cần làm -->
+                <div class="mt-4 p-3.5 rounded-2xl bg-cream-100 border border-amber-200/70 space-y-2" onclick="event.stopPropagation()">
+                  <div class="flex items-center justify-between">
                     <span class="text-xs font-extrabold text-stone-600">Tiến độ chương:</span>
                     <div class="flex items-center gap-1.5">
                       ${leader ? `<button onclick="adjustSeriesChapter('${s.id}', -1)" class="w-6 h-6 rounded-lg bg-white hover:bg-rose-100 text-stone-600 font-extrabold text-xs border border-amber-200 transition" title="Giảm 1 chương">-</button>` : ''}
-                      <span class="px-2.5 py-0.5 rounded-xl bg-white font-extrabold text-sm text-chestnut-dark border border-amber-200" id="series-chap-badge-${s.id}">
-                        Chap ${current}${total > 0 ? ` / ${total}` : ''}
+                      <span class="px-2.5 py-0.5 rounded-xl bg-white font-extrabold text-xs text-chestnut-dark border border-amber-200" id="series-chap-badge-${s.id}">
+                        ${progressText}
                       </span>
                       ${leader ? `<button onclick="adjustSeriesChapter('${s.id}', 1)" class="w-6 h-6 rounded-lg bg-white hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs border border-amber-200 transition" title="Tăng 1 chương">+</button>` : ''}
                     </div>
                   </div>
-                  ${total > 0 ? `
-                    <div class="w-full h-2 rounded-full bg-amber-200/60 overflow-hidden mt-2">
+                  ${(bounds || total > 0) ? `
+                    <div class="w-full h-2 rounded-full bg-amber-200/60 overflow-hidden mt-1.5">
                       <div class="h-full bg-gradient-to-r from-amber-500 to-pink-500 rounded-full transition-all duration-500" style="width: ${percent}%"></div>
                     </div>
-                  ` : `<p class="text-[11px] text-amber-700/70 font-semibold mt-1">✨ Tự động +1 khi tick Done QC/Beta</p>`}
+                  ` : `<p class="text-[11px] text-amber-700/70 font-semibold">✨ Tự động nhảy số khi mem tick Done</p>`}
                 </div>
               </div>
             </div>
 
             <!-- Các nút link nhanh -->
-            <div class="px-5 pb-5 pt-2 flex items-center gap-2">
+            <div class="px-5 pb-5 pt-2 flex items-center gap-2" onclick="event.stopPropagation()">
               ${s.rawUrl ? `<a href="${escapeHTML(s.rawUrl)}" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-chestnut-dark text-xs font-extrabold transition">🔗 Raw</a>` : ''}
               ${s.driveUrl ? `<a href="${escapeHTML(s.driveUrl)}" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-extrabold transition">📁 Drive</a>` : ''}
               ${s.releaseUrl ? `<a href="${escapeHTML(s.releaseUrl)}" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-800 text-xs font-extrabold transition">🌐 Đọc</a>` : ''}
@@ -1724,7 +1993,7 @@
       }
       const series = appData.series.find(s => s.id === seriesId);
       if (!series) return;
-      series.currentChap = Math.max(0, (Number(series.currentChap) || 0) + delta);
+      series.currentChap = clampChapToSeriesRange(series, (Number(series.currentChap) || 0) + delta);
       saveData();
       renderLibrary();
       renderHome();
@@ -1740,6 +2009,7 @@
       const form = document.getElementById('series-form');
       form.reset();
       document.getElementById('series-id').value = '';
+      document.getElementById('series-is18Plus').checked = false;
 
       if (seriesId) {
         const s = appData.series.find(item => item.id === seriesId);
@@ -1748,10 +2018,12 @@
           document.getElementById('series-id').value = s.id;
           document.getElementById('series-title').value = s.title;
           document.getElementById('series-alt').value = s.altTitle || '';
-          document.getElementById('series-genre').value = s.genre || 'Manhwa';
+          document.getElementById('series-genre').value = s.genre || 'BG';
+          document.getElementById('series-is18Plus').checked = !!s.is18Plus;
           document.getElementById('series-current').value = s.currentChap || 0;
           document.getElementById('series-total').value = s.totalChap || 0;
           document.getElementById('series-status').value = s.status || 'Đang tiến hành';
+          document.getElementById('series-targetRange').value = s.targetRange || '';
           document.getElementById('series-cover').value = s.cover || '';
           document.getElementById('series-raw').value = s.rawUrl || '';
           document.getElementById('series-drive').value = s.driveUrl || '';
@@ -1781,14 +2053,22 @@
         'from-yellow-100 via-amber-100 to-orange-100'
       ];
 
+      const tempSeries = {
+        targetRange: document.getElementById('series-targetRange').value.trim(),
+        currentChap: parseInt(document.getElementById('series-current').value, 10) || 0
+      };
+      const clampedCurrent = clampChapToSeriesRange(tempSeries, tempSeries.currentChap);
+
       const seriesObj = {
         id: id || 's_' + Date.now(),
         title: document.getElementById('series-title').value.trim(),
         altTitle: document.getElementById('series-alt').value.trim(),
         genre: document.getElementById('series-genre').value,
-        currentChap: parseInt(document.getElementById('series-current').value, 10) || 0,
+        is18Plus: document.getElementById('series-is18Plus').checked,
+        currentChap: clampedCurrent,
         totalChap: parseInt(document.getElementById('series-total').value, 10) || 0,
         status: document.getElementById('series-status').value,
+        targetRange: tempSeries.targetRange,
         cover: document.getElementById('series-cover').value.trim(),
         rawUrl: document.getElementById('series-raw').value.trim(),
         driveUrl: document.getElementById('series-drive').value.trim(),
@@ -1837,12 +2117,15 @@
       const leader = isLeaderMode();
 
       const filtered = appData.members.filter(m => {
+        const rolesArr = getMemberRoles(m);
+        const rolesStr = rolesArr.join(', ');
         const matchText = m.nickname.toLowerCase().includes(search) ||
                           (m.fbName || '').toLowerCase().includes(search) ||
                           (m.discord || '').toLowerCase().includes(search) ||
                           (m.email || '').toLowerCase().includes(search) ||
+                          rolesStr.toLowerCase().includes(search) ||
                           (m.assignedSeries || '').toLowerCase().includes(search);
-        const matchRole = roleFilter === 'ALL' || m.role === roleFilter;
+        const matchRole = roleFilter === 'ALL' || rolesArr.includes(roleFilter);
         return matchText && matchRole;
       });
 
@@ -1859,6 +2142,7 @@
 
       tbody.innerHTML = filtered.map(m => {
         const roleColors = {
+          'Tải / Ghép Raw': 'bg-teal-100 text-teal-800',
           'Trans': 'bg-sky-100 text-sky-800',
           'Edit / Typeset': 'bg-pink-100 text-pink-800',
           'Clean / Redraw': 'bg-amber-100 text-amber-800',
@@ -1870,6 +2154,7 @@
           'Đang ôm bom': 'bg-orange-100 text-orange-800',
           'Nghỉ phép': 'bg-stone-200 text-stone-600'
         };
+        const rolesArr = getMemberRoles(m);
 
         return `
           <tr class="hover:bg-amber-50/50 transition">
@@ -1881,7 +2166,7 @@
                 <div>
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <p class="font-extrabold text-chestnut-dark">${escapeHTML(m.nickname)}</p>
-                    ${(m.isLeader || m.role === 'Leader') ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">👑 Leader</span>' : ''}
+                    ${(m.isLeader || rolesArr.includes('Leader')) ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">👑 Leader</span>' : ''}
                   </div>
                   <p class="text-[11px] text-stone-400 font-semibold">ID: ${m.id.slice(-4)}</p>
                 </div>
@@ -1900,9 +2185,13 @@
               </div>
             </td>
             <td class="py-3.5 px-4">
-              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${roleColors[m.role] || 'bg-stone-100 text-stone-700'}">
-                ${escapeHTML(m.role)}
-              </span>
+              <div class="flex flex-wrap gap-1.5 max-w-[220px]">
+                ${rolesArr.map(r => `
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${roleColors[r] || 'bg-stone-100 text-stone-700'}">
+                    ${escapeHTML(r)}
+                  </span>
+                `).join('')}
+              </div>
             </td>
             <td class="py-3.5 px-4 max-w-[200px]">
               <p class="text-xs font-semibold text-stone-600 line-clamp-2">${escapeHTML(m.assignedSeries || 'Chưa phân công')}</p>
@@ -1929,9 +2218,9 @@
     }
 
     function syncLeaderCheckboxWithRole() {
-      const role = document.getElementById('member-role').value;
+      const leaderRoleCb = document.querySelector('input[name="member-roles"][value="Leader"]');
       const leaderChk = document.getElementById('member-isLeader');
-      if (role === 'Leader') {
+      if (leaderRoleCb && leaderRoleCb.checked && leaderChk) {
         leaderChk.checked = true;
       }
     }
@@ -1943,17 +2232,16 @@
       document.getElementById('member-id').value = '';
 
       const leaderChk = document.getElementById('member-isLeader');
-      const leaderRoleOption = document.querySelector('#member-role option[value="Leader"]');
+      const roleCheckboxes = document.querySelectorAll('input[name="member-roles"]');
+      roleCheckboxes.forEach(cb => { cb.checked = false; });
 
       leaderChk.checked = false;
       leaderChk.disabled = false;
-      if (leaderRoleOption) {
-        leaderRoleOption.disabled = false;
-      }
 
       if (memberId) {
         const m = appData.members.find(item => item.id === memberId);
         if (m) {
+          const rolesArr = getMemberRoles(m);
           document.getElementById('member-modal-title').innerHTML = '<span>✏️</span> Sửa Thông Tin Thành Viên';
           document.getElementById('member-id').value = m.id;
           document.getElementById('member-emoji').value = m.emoji || '🌰';
@@ -1962,10 +2250,12 @@
           document.getElementById('member-fbName').value = m.fbName;
           document.getElementById('member-discord').value = m.discord || '';
           document.getElementById('member-fbUrl').value = m.fbUrl || '';
-          document.getElementById('member-role').value = m.role;
+          roleCheckboxes.forEach(cb => {
+            cb.checked = rolesArr.includes(cb.value);
+          });
           document.getElementById('member-status').value = m.status;
           document.getElementById('member-assignedSeries').value = m.assignedSeries || '';
-          leaderChk.checked = !!(m.isLeader || m.role === 'Leader');
+          leaderChk.checked = !!(m.isLeader || rolesArr.includes('Leader'));
         }
       } else {
         document.getElementById('member-modal-title').innerHTML = '<span>🧸</span> Thêm Thành Viên Mới';
@@ -1981,9 +2271,17 @@
       e.preventDefault();
       const id = document.getElementById('member-id').value;
       const existing = id ? appData.members.find(m => m.id === id) : null;
-      const roleVal = document.getElementById('member-role').value;
+      const checkedRoles = Array.from(document.querySelectorAll('input[name="member-roles"]:checked')).map(cb => cb.value);
+      if (checkedRoles.length === 0) {
+        showToast('Vui lòng tick ít nhất 1 chức vụ cho thành viên nhé! 🧸', 'warning');
+        return;
+      }
+
       const emailVal = document.getElementById('member-email').value.trim().toLowerCase();
-      const isLeaderChecked = document.getElementById('member-isLeader').checked || roleVal === 'Leader' || isSuperAdminEmail(emailVal);
+      const isLeaderChecked = document.getElementById('member-isLeader').checked || checkedRoles.includes('Leader') || isSuperAdminEmail(emailVal);
+      const finalRoles = isLeaderChecked && !checkedRoles.includes('Leader')
+        ? [...checkedRoles, 'Leader']
+        : checkedRoles;
 
       const memberObj = {
         id: id || 'm_' + Date.now(),
@@ -1993,7 +2291,8 @@
         fbName: document.getElementById('member-fbName').value.trim(),
         discord: document.getElementById('member-discord').value.trim(),
         fbUrl: document.getElementById('member-fbUrl').value.trim(),
-        role: isLeaderChecked && roleVal !== 'Leader' ? roleVal : (isLeaderChecked ? 'Leader' : roleVal),
+        role: finalRoles.join(', '),
+        roles: finalRoles,
         isLeader: isLeaderChecked,
         status: document.getElementById('member-status').value,
         assignedSeries: document.getElementById('member-assignedSeries').value.trim(),
@@ -2216,12 +2515,9 @@
         list = list.filter(dl => {
           const member = appData.members.find(m => m.id === dl.memberId);
           const series = appData.series.find(s => s.id === dl.seriesId);
-          const memberMatch = member
-            ? `${member.nickname} ${member.fbName} ${member.role}`.toLowerCase().includes(quickQuery)
-            : false;
-          const seriesMatch = series ? series.title.toLowerCase().includes(quickQuery) : false;
-          const chapMatch = (dl.chapter || '').toLowerCase().includes(quickQuery);
-          return memberMatch || seriesMatch || chapMatch;
+          const memText = member ? `${member.nickname} ${member.fbName || ''} ${member.role || ''}`.toLowerCase() : '';
+          const serText = series ? series.title.toLowerCase() : '';
+          return memText.includes(quickQuery) || serText.includes(quickQuery) || (dl.chapter || '').toLowerCase().includes(quickQuery) || (dl.role || '').toLowerCase().includes(quickQuery);
         });
       }
 
@@ -2362,25 +2658,32 @@
       }
 
       const series = appData.series.find(s => s.id === dl.seriesId);
-      if (dl.role === 'QC / Beta' && series) {
-        if (dl.done) {
-          series.currentChap = (Number(series.currentChap) || 0) + 1;
-          fireCuteConfetti();
-          showToast(`🎉 Done QC/Beta! Kho truyện "${series.title}" tự động nhảy lên Chap ${series.currentChap}!`, 'success');
+      if (series) {
+        if (dl.role === 'QC / Beta') {
+          if (dl.done) {
+            const chapNum = extractChapNumber(dl.chapter);
+            const nextVal = chapNum !== null ? Math.max((Number(series.currentChap) || 0) + 1, Math.floor(chapNum)) : (Number(series.currentChap) || 0) + 1;
+            series.currentChap = clampChapToSeriesRange(series, nextVal);
+            fireCuteConfetti();
+            showToast(`🎉 Done QC/Beta! Kho truyện "${series.title}" tự động nhảy lên Chap ${series.currentChap}!`, 'success');
+          } else {
+            series.currentChap = clampChapToSeriesRange(series, (Number(series.currentChap) || 0) - 1);
+            showToast(`Đã bỏ tick QC/Beta. Kho truyện "${series.title}" lùi về Chap ${series.currentChap}.`, 'info');
+          }
         } else {
-          series.currentChap = Math.max(0, (Number(series.currentChap) || 0) - 1);
-          showToast(`Đã bỏ tick QC/Beta. Kho truyện "${series.title}" lùi về Chap ${series.currentChap}.`, 'info');
-        }
-      } else {
-        if (dl.done) {
-          showToast(`✨ Tuyệt vời! Đã hoàn thành ${dl.chapter} (${dl.role})!`, 'success');
-        } else {
-          showToast(`Đã mở lại trạng thái đang chạy cho ${dl.chapter}.`, 'info');
+          if (dl.done) {
+            showToast(`✨ Đã hoàn thành ${dl.chapter} (${dl.role}) — Bảng thống kê "${series.title}" đã tự động +1!`, 'success');
+          } else {
+            showToast(`Đã mở lại trạng thái đang chạy cho ${dl.chapter}.`, 'info');
+          }
         }
       }
 
       saveData();
       renderAll();
+      if (!document.getElementById('series-progress-modal')?.classList.contains('hidden')) {
+        renderSeriesProgressModal();
+      }
     }
 
     function deleteDeadline(deadlineId) {
@@ -2391,7 +2694,411 @@
       appData.deadlines = appData.deadlines.filter(item => item.id !== deadlineId);
       saveData();
       renderAll();
+      if (!document.getElementById('series-progress-modal')?.classList.contains('hidden')) {
+        renderSeriesProgressModal();
+      }
       showToast('Đã xóa mục deadline!', 'info');
+    }
+
+    // ==================== 7.5 MODAL CHI TIẾT ĐANG LÀM / ĐÃ XONG CỦA BỘ TRUYỆN ====================
+    let activeProgressSeriesId = null;
+    let activeProgressTab = 'doing';
+
+    function openSeriesProgressModal(seriesId, tab = 'doing') {
+      activeProgressSeriesId = seriesId;
+      activeProgressTab = tab;
+      document.getElementById('series-progress-modal').classList.remove('hidden');
+      renderSeriesProgressModal();
+    }
+
+    function closeSeriesProgressModal() {
+      document.getElementById('series-progress-modal').classList.add('hidden');
+      activeProgressSeriesId = null;
+    }
+
+    function switchSeriesProgressTab(tab) {
+      activeProgressTab = tab;
+      renderSeriesProgressModal();
+    }
+
+    function openRandomFromSeriesModal() {
+      const targetSeriesId = activeProgressSeriesId;
+      closeSeriesProgressModal();
+      openRandomDeadlineModal(targetSeriesId);
+    }
+
+    function renderSeriesProgressModal() {
+      if (!activeProgressSeriesId) return;
+      const series = appData.series.find(s => s.id === activeProgressSeriesId);
+      if (!series) return;
+
+      document.getElementById('spm-series-title').textContent = series.title;
+      const coverImg = document.getElementById('spm-cover-img');
+      if (coverImg) {
+        if (series.cover) {
+          coverImg.src = series.cover;
+          coverImg.classList.remove('hidden');
+        } else {
+          coverImg.classList.add('hidden');
+        }
+      }
+
+      const genreBadge = document.getElementById('spm-genre-badge');
+      if (genreBadge) genreBadge.textContent = `🏷️ ${series.genre || 'BG'}`;
+      const r18Badge = document.getElementById('spm-18-badge');
+      if (r18Badge) r18Badge.classList.toggle('hidden', !series.is18Plus);
+
+      const bounds = getSeriesRangeBounds(series);
+      const current = clampChapToSeriesRange(series, series.currentChap);
+      const targetBadge = document.getElementById('spm-target-badge');
+      targetBadge.textContent = bounds
+        ? `🎯 Tiến độ: Chap ${current} (Khoảng ${bounds.start}-${bounds.end})`
+        : `📚 Tiến độ hiện tại: Chap ${current}`;
+
+      const seriesDls = appData.deadlines.filter(d => d.seriesId === series.id);
+      const doingList = seriesDls.filter(d => !d.done).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      const doneList = seriesDls.filter(d => d.done).sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+
+      // Thống kê số chap đã xong từng khâu (Tải Raw, Trans, Clean, Edit, QC/Beta)
+      const stageConfigs = [
+        { role: 'Tải / Ghép Raw', label: 'Đã Raw', icon: '📥', style: 'bg-teal-50 border-teal-200 text-teal-900' },
+        { role: 'Trans', label: 'Đã Trans', icon: '✍️', style: 'bg-sky-50 border-sky-200 text-sky-900' },
+        { role: 'Clean / Redraw', label: 'Đã Clean', icon: '🖌️', style: 'bg-amber-50 border-amber-200 text-amber-900' },
+        { role: 'Edit / Typeset', label: 'Đã Edit', icon: '🎨', style: 'bg-pink-50 border-pink-200 text-pink-900' },
+        { role: 'QC / Beta', label: 'Đã Beta/QC', icon: '🔍', style: 'bg-purple-50 border-purple-200 text-purple-900' }
+      ];
+      const stageStatsEl = document.getElementById('spm-stage-stats');
+      if (stageStatsEl) {
+        stageStatsEl.innerHTML = stageConfigs.map(cfg => {
+          const doneCount = doneList.filter(d => d.role === cfg.role).length;
+          return `
+            <div class="p-2.5 rounded-2xl border ${cfg.style} text-center">
+              <p class="text-[11px] font-extrabold opacity-80">${cfg.icon} ${cfg.label}</p>
+              <p class="text-lg font-black leading-tight mt-0.5">${doneCount} <span class="text-[10px] font-bold">chap</span></p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('spm-count-doing').textContent = doingList.length;
+      document.getElementById('spm-count-done').textContent = doneList.length;
+
+      const tabDoing = document.getElementById('spm-tab-doing');
+      const tabDone = document.getElementById('spm-tab-done');
+      if (activeProgressTab === 'doing') {
+        tabDoing.className = 'py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-xs transition';
+        tabDone.className = 'py-2 rounded-xl text-xs font-extrabold text-stone-600 hover:text-emerald-800 transition';
+      } else {
+        tabDone.className = 'py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition';
+        tabDoing.className = 'py-2 rounded-xl text-xs font-extrabold text-stone-600 hover:text-amber-800 transition';
+      }
+
+      const container = document.getElementById('spm-list-container');
+      const list = activeProgressTab === 'doing' ? doingList : doneList;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl bg-cream-100 border border-dashed border-amber-200">
+            <span class="text-3xl block mb-1.5">${activeProgressTab === 'doing' ? '🍃' : '📭'}</span>
+            <p class="text-xs font-extrabold text-chestnut-dark">
+              ${activeProgressTab === 'doing' ? 'Hiện chưa có chap nào đang làm cho bộ này!' : 'Chưa có deadline nào hoàn thành cho bộ này.'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(dl => {
+        const member = appData.members.find(m => m.id === dl.memberId) || { nickname: 'Ẩn danh', emoji: '🌰' };
+        return `
+          <div class="p-3.5 rounded-2xl border ${dl.done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50/40 border-amber-200'} flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-chestnut-dark font-extrabold text-xs">${escapeHTML(dl.chapter)}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-extrabold text-[11px]">${escapeHTML(dl.role)}</span>
+                <span class="text-[11px] font-bold text-stone-500">📅 ${formatVNDate(dl.dueDate)}</span>
+              </div>
+              <p class="text-xs font-extrabold text-pink-900 flex items-center gap-1">
+                <span>${member.emoji || '🌰'}</span> Phụ trách: ${escapeHTML(member.nickname)}
+              </p>
+            </div>
+            <button type="button" onclick="toggleDeadlineDone('${dl.id}'); renderSeriesProgressModal();"
+              class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition btn-bounce ${dl.done ? 'bg-stone-200 text-stone-700 hover:bg-amber-200' : 'bg-emerald-500 text-white hover:bg-emerald-600'}">
+              ${dl.done ? '↩ Mở lại' : '✓ Xong'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 7.6 BOT RANDOM NHẬN DEADLINE THÔNG MINH ====================
+    const PIPELINE_STAGES = [
+      'Tải / Ghép Raw',
+      'Trans',
+      'Clean / Redraw',
+      'Edit / Typeset',
+      'QC / Beta'
+    ];
+    let currentRandomBatch = [];
+    let randomBatchOffset = 0;
+
+    function parseTargetChapterRange(series) {
+      const bounds = getSeriesRangeBounds(series);
+      if (bounds) {
+        const list = [];
+        for (let c = bounds.start; c <= Math.min(bounds.end, bounds.start + 60); c++) list.push(c);
+        return list;
+      }
+      const single = (series.targetRange || '').trim().match(/(\d+)/);
+      if (single) {
+        return [parseInt(single[1], 10)];
+      }
+      const cur = Number(series.currentChap) || 0;
+      return [cur + 1, cur + 2, cur + 3, cur + 4, cur + 5];
+    }
+
+    function extractChapNumber(chapStr) {
+      const m = String(chapStr || '').match(/(\d+(\.\d+)?)/);
+      return m ? parseFloat(m[1]) : null;
+    }
+
+    function openRandomDeadlineModal(preselectSeriesId = null) {
+      const modal = document.getElementById('random-dl-modal');
+      const memSelect = document.getElementById('rnd-member');
+      const seriesSelect = document.getElementById('rnd-series');
+      const genreSelect = document.getElementById('rnd-genre');
+      const allow18Chk = document.getElementById('rnd-allow18');
+      const dueInput = document.getElementById('rnd-dueDate');
+
+      if (!appData.members.length || !appData.series.length) {
+        showToast('Cần có ít nhất 1 bộ truyện và 1 thành viên để Bot random!', 'warning');
+        return;
+      }
+
+      memSelect.innerHTML = appData.members.map(m =>
+        `<option value="${m.id}">${m.emoji || '🌰'} ${escapeHTML(m.nickname)} (${escapeHTML(m.role)})</option>`
+      ).join('');
+
+      const curMem = getCurrentMember();
+      if (curMem) memSelect.value = curMem.id;
+
+      seriesSelect.innerHTML = `<option value="ALL">📚 Tất cả bộ phù hợp</option>` +
+        appData.series.map(s => `<option value="${s.id}">${escapeHTML(s.title)}${s.is18Plus ? ' [18+]' : ''}${s.targetRange ? ` (${escapeHTML(s.targetRange)})` : ''}</option>`).join('');
+
+      if (preselectSeriesId) {
+        const targetS = appData.series.find(s => s.id === preselectSeriesId);
+        seriesSelect.value = preselectSeriesId;
+        if (targetS) {
+          if (genreSelect) genreSelect.value = 'ALL';
+          if (allow18Chk && targetS.is18Plus) allow18Chk.checked = true;
+        }
+      }
+
+      if (!dueInput.value) dueInput.value = getRelativeDate(2);
+
+      randomBatchOffset = 0;
+      modal.classList.remove('hidden');
+      spinRandomDeadline(false);
+    }
+
+    function closeRandomDeadlineModal() {
+      document.getElementById('random-dl-modal').classList.add('hidden');
+    }
+
+    function onRandomMemberChange() {
+      randomBatchOffset = 0;
+      spinRandomDeadline(false);
+    }
+
+    function buildSmartRandomCandidates(member, roleFilter, genreFilter, allow18Plus, seriesFilter) {
+      const memberRoles = getMemberRoles(member).filter(r => PIPELINE_STAGES.includes(r));
+      const allowedRoles = roleFilter === 'AUTO'
+        ? (memberRoles.length > 0 ? memberRoles : PIPELINE_STAGES)
+        : [roleFilter];
+
+      const targetSeriesList = appData.series.filter(s => {
+        if (s.status === 'Tạm ngưng') return false;
+        if (seriesFilter !== 'ALL' && s.id !== seriesFilter) return false;
+        if (genreFilter !== 'ALL' && (s.genre || '') !== genreFilter) return false;
+        if (!allow18Plus && s.is18Plus) return false;
+        return true;
+      });
+
+      const candidates = [];
+
+      targetSeriesList.forEach(series => {
+        const chapNumbers = parseTargetChapterRange(series);
+        const seriesDls = appData.deadlines.filter(d => d.seriesId === series.id);
+
+        chapNumbers.forEach(chapNum => {
+          allowedRoles.forEach(stage => {
+            const stageIdx = PIPELINE_STAGES.indexOf(stage);
+            const alreadyAssigned = seriesDls.some(d =>
+              extractChapNumber(d.chapter) === chapNum && d.role === stage
+            );
+            if (alreadyAssigned) return;
+
+            let priorityScore = 100 - chapNum;
+            let reason = `Chap ${chapNum} nằm trong danh sách cần thực hiện`;
+            let urgencyBadge = '🌱 Đúng tiến độ';
+            let suggestedDue = getRelativeDate(3);
+
+            if (stageIdx > 0) {
+              const prevStage = PIPELINE_STAGES[stageIdx - 1];
+              const prevDoneDl = seriesDls.find(d =>
+                extractChapNumber(d.chapter) === chapNum && d.role === prevStage && d.done
+              );
+              const prevDoingDl = seriesDls.find(d =>
+                extractChapNumber(d.chapter) === chapNum && d.role === prevStage && !d.done
+              );
+
+              const anyPrevDone = seriesDls.filter(d =>
+                extractChapNumber(d.chapter) === chapNum &&
+                PIPELINE_STAGES.indexOf(d.role) < stageIdx &&
+                d.done
+              );
+
+              if (prevDoneDl) {
+                priorityScore += 500;
+                reason = `🔥 Chap ${chapNum} đã xong "${prevStage}", cần nối tiếp "${stage}" ngay!`;
+                urgencyBadge = '🚨 Gấp • Nối chuyền';
+                suggestedDue = getRelativeDate(1);
+              } else if (anyPrevDone.length > 0) {
+                const lastDoneRole = anyPrevDone[anyPrevDone.length - 1].role;
+                priorityScore += 350;
+                reason = `⚡ Chap ${chapNum} đã hoàn thành "${lastDoneRole}", sẵn sàng cho "${stage}"!`;
+                urgencyBadge = '⚡ Ưu tiên cao';
+                suggestedDue = getRelativeDate(2);
+              } else if (prevDoingDl) {
+                priorityScore += 120;
+                reason = `⏳ Khâu "${prevStage}" của Chap ${chapNum} đang chạy (hạn ${formatVNDate(prevDoingDl.dueDate)})`;
+                urgencyBadge = '⏳ Chuẩn bị nối tiếp';
+                suggestedDue = prevDoingDl.dueDate >= getRelativeDate(0) ? prevDoingDl.dueDate : getRelativeDate(2);
+              }
+            } else {
+              if (chapNum === (Number(series.currentChap) || 0) + 1) {
+                priorityScore += 300;
+                reason = `📥 Chap ${chapNum} là chap kế tiếp ngay sau Chap ${series.currentChap}!`;
+                urgencyBadge = '🔥 Mở hàng chap mới';
+                suggestedDue = getRelativeDate(1);
+              }
+            }
+
+            if ((member.assignedSeries || '').toLowerCase().includes(series.title.toLowerCase().slice(0, 10))) {
+              priorityScore += 80;
+            }
+
+            candidates.push({
+              series,
+              chapNum,
+              chapterLabel: `Chap ${chapNum}`,
+              role: stage,
+              priorityScore,
+              reason,
+              urgencyBadge,
+              suggestedDue
+            });
+          });
+        });
+      });
+
+      return candidates.sort((a, b) => b.priorityScore - a.priorityScore);
+    }
+
+    function spinRandomDeadline(advanceNext = false) {
+      const memberId = document.getElementById('rnd-member').value;
+      const roleFilter = document.getElementById('rnd-role').value;
+      const desiredCount = parseInt(document.getElementById('rnd-count')?.value || '1', 10) || 1;
+      const genreFilter = document.getElementById('rnd-genre')?.value || 'ALL';
+      const allow18Plus = !!document.getElementById('rnd-allow18')?.checked;
+      const seriesFilter = document.getElementById('rnd-series').value;
+      const resultBox = document.getElementById('rnd-result-box');
+      const acceptBtn = document.getElementById('rnd-accept-btn');
+      const dueInput = document.getElementById('rnd-dueDate');
+
+      const member = appData.members.find(m => m.id === memberId);
+      if (!member) return;
+
+      const candidates = buildSmartRandomCandidates(member, roleFilter, genreFilter, allow18Plus, seriesFilter);
+
+      if (candidates.length === 0) {
+        currentRandomBatch = [];
+        acceptBtn.disabled = true;
+        acceptBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        resultBox.innerHTML = `
+          <div class="text-center py-4 space-y-1">
+            <span class="text-2xl block">🔍</span>
+            <p class="text-xs font-extrabold text-chestnut-dark">Không tìm thấy chap trống phù hợp với bộ lọc hiện tại!</p>
+            <p class="text-[11px] text-stone-500">Thử đổi thể loại, tick thêm <b>18+</b> (nếu truyện là 18+), hoặc mở rộng khoảng chap cần làm trong Kho truyện nhé.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (advanceNext) {
+        randomBatchOffset = (randomBatchOffset + desiredCount) % candidates.length;
+      }
+
+      const batch = [];
+      for (let i = 0; i < Math.min(desiredCount, candidates.length); i++) {
+        const item = candidates[(randomBatchOffset + i) % candidates.length];
+        batch.push({ ...item, memberId: member.id });
+      }
+      currentRandomBatch = batch;
+
+      if (dueInput && batch[0]) dueInput.value = batch[0].suggestedDue;
+      acceptBtn.disabled = false;
+      acceptBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      acceptBtn.textContent = `✅ Nhận ${batch.length} Deadline Này!`;
+
+      resultBox.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-chestnut-dark">🎯 Bot đề xuất ${batch.length}/${desiredCount} chap phù hợp nhất:</span>
+          <span class="text-[11px] font-bold text-stone-500">Còn ${candidates.length} việc trống</span>
+        </div>
+        <div class="space-y-2 max-h-52 overflow-y-auto pr-1">
+          ${batch.map(picked => `
+            <div class="p-3 rounded-xl bg-white/90 border border-amber-200 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <p class="font-display font-extrabold text-sm text-chestnut-dark">${escapeHTML(picked.series.title)}</p>
+                <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">${picked.urgencyBadge}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-lg bg-amber-200/80 text-chestnut-dark text-[11px] font-extrabold">${picked.chapterLabel}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-purple-100 text-purple-800 text-[11px] font-extrabold">${escapeHTML(picked.role)}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-pink-100 text-pink-800 text-[11px] font-extrabold">${escapeHTML(picked.series.genre || 'BG')}</span>
+                ${picked.series.is18Plus ? '<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold">🔞 18+</span>' : ''}
+              </div>
+              <p class="text-[11px] font-semibold text-stone-600">${escapeHTML(picked.reason)}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function acceptRandomDeadline() {
+      if (!currentRandomBatch.length) return;
+      const baseDueDate = document.getElementById('rnd-dueDate').value;
+
+      currentRandomBatch.forEach((item, idx) => {
+        const finalDue = baseDueDate || item.suggestedDue || getRelativeDate(2 + idx);
+        appData.deadlines.unshift({
+          id: 'dl_' + Date.now() + '_' + idx,
+          seriesId: item.series.id,
+          chapter: item.chapterLabel,
+          memberId: item.memberId,
+          role: item.role,
+          dueDate: finalDue,
+          done: false
+        });
+      });
+
+      const count = currentRandomBatch.length;
+      saveData();
+      closeRandomDeadlineModal();
+      renderAll();
+      fireCuteConfetti();
+      showToast(`🎲 Bot đã giao thành công ${count} deadline vào danh sách của bạn!`, 'success');
     }
 
     // ==================== 8. SAO LƯU & TIỆN ÍCH ====================

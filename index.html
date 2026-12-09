@@ -242,7 +242,7 @@
       </div>
 
       <button onclick="openBackupModal()" class="w-full py-2.5 px-4 rounded-2xl bg-stone-100 hover:bg-amber-100 text-stone-700 hover:text-chestnut-dark font-bold text-xs flex items-center justify-center gap-2 transition border border-stone-200/80">
-        <span>💾</span> Sao lưu / Khôi phục dữ liệu
+        <span>☁️</span> Đồng bộ Cloud & Sao lưu
       </button>
     </div>
   </aside>
@@ -862,15 +862,33 @@
 
   <!-- ==================== MODAL SAO LƯU / KHÔI PHỤC DỮ LIỆU ==================== -->
   <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 border-2 border-amber-200 shadow-2xl space-y-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border-2 border-amber-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-amber-100 pb-3">
         <h3 class="font-display font-extrabold text-lg text-chestnut-dark flex items-center gap-2">
-          <span>💾</span> Sao Lưu & Chia Sẻ Dữ Liệu
+          <span>☁️</span> Đồng Bộ Cloud & Sao Lưu
         </h3>
         <button onclick="closeBackupModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-rose-100 text-stone-600 font-bold">✕</button>
       </div>
+
+      <!-- Khung cấu hình Firebase Realtime Database URL -->
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-sky-900 flex items-center gap-1.5">🌐 Link Đồng Bộ Chung (Firebase)</span>
+          <span id="cloud-sync-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-stone-200 text-stone-600">Chưa nối</span>
+        </div>
+        <p class="text-[11px] text-stone-600 leading-relaxed">
+          Dán link <b>Firebase Realtime Database</b> để cả team dùng chung 1 kho dữ liệu thời gian thực (ai sửa gì máy người khác cũng tự cập nhật):
+        </p>
+        <div class="flex gap-2">
+          <input type="url" id="firebase-url-input" placeholder="https://ten-project-default-rtdb.firebaseio.com" class="flex-1 px-3 py-2 rounded-xl bg-white border border-sky-200 text-xs font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-sky-300" />
+          <button type="button" onclick="saveFirebaseUrl()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shrink-0 transition btn-bounce">
+            Kết nối
+          </button>
+        </div>
+      </div>
+
       <p class="text-xs text-stone-600 leading-relaxed">
-        Dữ liệu của team được lưu tự động trên trình duyệt này. Bạn có thể tải file <b>JSON</b> về để gửi cho thành viên khác hoặc sao lưu an toàn nhé!
+        Hoặc bạn có thể xuất/nhập thủ công bằng file <b>JSON</b> bên dưới:
       </p>
       <div class="grid grid-cols-2 gap-3">
         <button onclick="exportDataJSON()" class="py-3 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-chestnut-dark font-extrabold text-xs flex flex-col items-center gap-1.5 transition">
@@ -895,10 +913,18 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // ==================== 1. DỮ LIỆU KHỞI TẠO & LOCALSTORAGE ====================
+    // ==================== 1. DỮ LIỆU KHỞI TẠO & ĐỒNG BỘ FIREBASE CLOUD ====================
     const STORAGE_KEY = 'hat_de_scanlation_data_v1';
     const SESSION_EMAIL_KEY = 'hat_de_logged_in_email_v1';
+    const FIREBASE_URL_KEY = 'hat_de_firebase_db_url_v1';
     const LEADER_NOTIFY_EMAIL = 'nan378952@gmail.com';
+
+    // Link Firebase Realtime Database của team để đồng bộ dữ liệu thời gian thực
+    const DEFAULT_FIREBASE_DB_URL = 'https://dashboard-vhd-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+    let firebaseDbUrl = (localStorage.getItem(FIREBASE_URL_KEY) || DEFAULT_FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
+    let lastCloudHash = '';
+    let isSyncingFromCloud = false;
 
     const DEFAULT_DATA = {
       notice: "🌸 Chào mừng các bé đến với nhà Hạt Dẻ!\n• Quy tắc đặt tên file: [TênTruyện]_ChapXX_[Khâu]_[Nickname]\n• Nhớ đẩy raw & bản dịch lên Drive chung trước 21h tối thứ 6 hàng tuần nha.\n• Tick Done QC/Beta xong là kho tự động nhảy số chương luôn nhé!",
@@ -1108,14 +1134,114 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         updateBadges();
+        pushDataToCloud();
       } catch (e) {
         showToast('Không thể lưu dữ liệu vào trình duyệt!', 'error');
       }
     }
 
-    // ==================== 2. PHÂN QUYỀN LEADER / THÀNH VIÊN QUA GMAIL ====================
-    function isSuperAdminEmail(email) {
-      return (email || '').trim().toLowerCase() === LEADER_NOTIFY_EMAIL.toLowerCase();
+    function normalizeDataStructure(parsed) {
+      if (!parsed || typeof parsed !== 'object') return null;
+      const normalized = {
+        notice: typeof parsed.notice === 'string' ? parsed.notice : DEFAULT_DATA.notice,
+        series: Array.isArray(parsed.series) ? parsed.series : [],
+        members: Array.isArray(parsed.members) ? parsed.members : [],
+        deadlines: Array.isArray(parsed.deadlines) ? parsed.deadlines : []
+      };
+      normalized.members.forEach(m => {
+        if (typeof m.isLeader !== 'boolean') m.isLeader = m.role === 'Leader';
+        if (typeof m.email !== 'string') m.email = '';
+        if (typeof m.discord !== 'string') m.discord = '';
+      });
+      return normalized;
+    }
+
+    async function pushDataToCloud() {
+      if (!firebaseDbUrl || isSyncingFromCloud) return;
+      try {
+        const jsonBody = JSON.stringify(appData);
+        lastCloudHash = jsonBody;
+        await fetch(`${firebaseDbUrl}/hat_de_team_data.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: jsonBody
+        });
+        updateCloudSyncBadge(true);
+      } catch (err) {
+        console.warn('Lỗi đẩy dữ liệu lên Firebase:', err);
+        updateCloudSyncBadge(false);
+      }
+    }
+
+    async function pullDataFromCloud(showNotification = false) {
+      if (!firebaseDbUrl) return;
+      try {
+        const res = await fetch(`${firebaseDbUrl}/hat_de_team_data.json?t=${Date.now()}`);
+        if (!res.ok) {
+          updateCloudSyncBadge(false);
+          return;
+        }
+        const remoteData = await res.json();
+        updateCloudSyncBadge(true);
+
+        if (!remoteData) {
+          // Lần đầu tiên kết nối database trống -> tự đẩy dữ liệu hiện tại lên làm gốc
+          await pushDataToCloud();
+          if (showNotification) showToast('Đã khởi tạo kho dữ liệu chung trên Cloud! ☁️', 'success');
+          return;
+        }
+
+        const normalized = normalizeDataStructure(remoteData);
+        if (!normalized) return;
+
+        const incomingHash = JSON.stringify(normalized);
+        if (incomingHash !== lastCloudHash) {
+          isSyncingFromCloud = true;
+          appData = normalized;
+          lastCloudHash = incomingHash;
+          localStorage.setItem(STORAGE_KEY, incomingHash);
+          renderAll();
+          isSyncingFromCloud = false;
+          if (showNotification) showToast('Đã đồng bộ dữ liệu mới nhất từ cả team! ☁️✨', 'success');
+        }
+      } catch (err) {
+        console.warn('Lỗi tải dữ liệu từ Firebase:', err);
+        updateCloudSyncBadge(false);
+      }
+    }
+
+    function updateCloudSyncBadge(isConnected) {
+      const badge = document.getElementById('cloud-sync-badge');
+      if (!badge) return;
+      if (!firebaseDbUrl) {
+        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-stone-200 text-stone-600';
+        badge.textContent = 'Chưa nối';
+      } else if (isConnected) {
+        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        badge.textContent = '● Đã đồng bộ';
+      } else {
+        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+        badge.textContent = '✕ Lỗi link';
+      }
+    }
+
+    async function saveFirebaseUrl() {
+      const input = document.getElementById('firebase-url-input');
+      const rawUrl = (input?.value || '').trim().replace(/\/+$/, '');
+      if (!rawUrl) {
+        firebaseDbUrl = '';
+        localStorage.removeItem(FIREBASE_URL_KEY);
+        updateCloudSyncBadge(false);
+        showToast('Đã ngắt kết nối Cloud, quay về lưu cục bộ.', 'info');
+        return;
+      }
+      if (!rawUrl.startsWith('https://')) {
+        showToast('Link Firebase phải bắt đầu bằng https://...', 'error');
+        return;
+      }
+      firebaseDbUrl = rawUrl;
+      localStorage.setItem(FIREBASE_URL_KEY, firebaseDbUrl);
+      await pullDataFromCloud(true);
     }
 
     // ==================== 2. NHẬN DIỆN TÀI KHOẢN GMAIL (MỞ TOÀN QUYỀN SỬ DỤNG) ====================
@@ -2270,6 +2396,9 @@
 
     // ==================== 8. SAO LƯU & TIỆN ÍCH ====================
     function openBackupModal() {
+      const urlInput = document.getElementById('firebase-url-input');
+      if (urlInput) urlInput.value = firebaseDbUrl;
+      updateCloudSyncBadge(!!firebaseDbUrl);
       document.getElementById('backup-modal').classList.remove('hidden');
     }
 
@@ -2401,8 +2530,13 @@
     }
 
     // Khởi chạy ứng dụng
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       renderAll();
+      if (firebaseDbUrl) {
+        await pullDataFromCloud(false);
+        // Tự động kiểm tra dữ liệu mới từ team mỗi 8 giây
+        setInterval(() => pullDataFromCloud(false), 8000);
+      }
       // Khi nhấp vào link lần đầu (chưa đăng nhập Gmail), tự động mở cổng Đăng nhập / Đăng ký
       if (!getCurrentMember() && !authGateDismissed) {
         openAuthGate('login');
